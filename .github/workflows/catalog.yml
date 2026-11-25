@@ -1,0 +1,63 @@
+name: catalog
+
+on:
+  schedule:
+    - cron: '30 3 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: catalog
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: pipeline/requirements-dev.txt
+
+      - run: pip install -r pipeline/requirements-dev.txt
+
+      - name: Lint and test
+        working-directory: pipeline
+        run: |
+          ruff check .
+          pytest -q
+
+      # The cache and the catalog live on a "data" branch that only ever has one commit.
+      - name: Get the data from the last run
+        run: |
+          mkdir data
+          if git fetch --depth 1 origin data; then
+            git archive origin/data | tar -x -C data
+          fi
+
+      - name: Build the catalog
+        working-directory: pipeline
+        env:
+          TMDB_TOKEN: ${{ secrets.TMDB_TOKEN }}
+          OMDB_API_KEY: ${{ secrets.OMDB_API_KEY }}
+        run: python build_catalog.py ../data
+
+      - name: Save the data
+        working-directory: data
+        run: |
+          git init -q -b data
+          git add -A
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "update catalog"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" data
+
+  deploy:
+    needs: build
+    uses: ./.github/workflows/deploy.yml
+    secrets: inherit

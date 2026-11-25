@@ -7,6 +7,7 @@ on:
       - 'web/**'
       - '.github/workflows/deploy.yml'
   workflow_dispatch:
+  workflow_call:
 
 concurrency:
   group: deploy
@@ -32,6 +33,14 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+
+      - name: Add the latest catalog
+        run: |
+          if git fetch --depth 1 origin data; then
+            git show origin/data:catalog.json > build/catalog.json
+          else
+            echo "No catalog yet, the site will work without ratings"
+          fi
 
       - name: Deploy to Cloudflare
         uses: cloudflare/wrangler-action@v3
