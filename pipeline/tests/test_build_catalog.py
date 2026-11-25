@@ -1,6 +1,8 @@
 from datetime import date, timedelta
 
-from build_catalog import pick_work, to_public
+import build_catalog
+import ratings
+from build_catalog import pick_work, to_public, update_letterboxd
 
 
 def days_ago(n: int) -> str:
@@ -55,3 +57,19 @@ def test_to_public_without_ratings():
     film.update(genres=[], countries=[], language="en", directors=[], cast=[])
     public = to_public(film, imdb={}, rt={}, lb={})
     assert public["imdbRating"] is None and public["rt"] is None and public["lbRating"] is None
+
+
+def test_update_letterboxd_stops_when_blocked(monkeypatch):
+    def fake_rating(session, tmdb_id):
+        if tmdb_id == 3:
+            raise ratings.LetterboxdBlocked("429")
+        return {"rating": 4.0, "votes": 10, "slug": f"film-{tmdb_id}"}
+
+    monkeypatch.setattr(ratings, "letterboxd_rating", fake_rating)
+    monkeypatch.setattr(build_catalog, "LETTERBOXD_DELAY", 0)
+    monkeypatch.setattr(build_catalog, "LETTERBOXD_WORKERS", 1)
+
+    lb = {}
+    update_letterboxd(["1", "2", "3", "4"], lb)
+    assert sorted(lb) == ["1", "2"]
+    assert lb["1"]["rating"] == 4.0

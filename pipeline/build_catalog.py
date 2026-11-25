@@ -3,13 +3,14 @@
     python build_catalog.py <data dir>
 
 Everything fetched is cached in <data dir>/cache, so each run only does the
-new and the stale parts. OMDb and Letterboxd are slow or capped, so they fill
-up over a few days, most popular films first.
+new and the stale parts. OMDb is capped and Letterboxd is read slowly within a
+time limit, so they fill up over a few days, most popular films first.
 """
 
 import json
 import os
 import sys
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
@@ -24,9 +25,11 @@ CATALOG_SIZE = 20_000
 MIN_VOTES = 100
 FILM_REFRESHES_PER_RUN = 1500
 OMDB_PER_RUN = 950  # the free key allows 1000 a day
-LETTERBOXD_PER_RUN = 2500
-LETTERBOXD_DELAY = 1.0  # seconds, to stay polite
-STALE_DAYS = {"films": 60, "rt": 90, "letterboxd": 30}
+# Three readers, each waiting a second between pages: about two pages a second.
+LETTERBOXD_WORKERS = 3
+LETTERBOXD_DELAY = 1.0
+LETTERBOXD_MINUTES = 60
+STALE_DAYS = {"films": 60, "rt": 90, "letterboxd": 60}
 
 PUBLIC_FIELDS = [
     "tmdbId", "imdbId", "title", "year", "runtime", "genres",
@@ -91,29 +94,44 @@ def update_rotten_tomatoes(imdb_ids: list[str], rt: dict, api_key: str) -> None:
     for imdb_id in todo:
         try:
             rt[imdb_id] = {"rt": ratings.rotten_tomatoes(imdb_id, api_key), "fetched": today}
-        except ratings.OmdbLimitReached:
-            log("OMDb daily limit reached, the rest waits for tomorrow")
+        except ratings.OmdbRefused as err:
+            log(f"OMDb stopped answering ({err}), the rest waits for the next run")
             return
         except requests.RequestException as err:
             log(f"OMDb failed for {imdb_id}: {err}")
 
 
 def update_letterboxd(ids: list[str], lb: dict) -> None:
-    todo = pick_work(ids, lb, STALE_DAYS["letterboxd"], LETTERBOXD_PER_RUN)
-    log(f"Reading {len(todo)} Letterboxd pages")
+    todo = pick_work(ids, lb, STALE_DAYS["letterboxd"], len(ids))
+    log(f"{len(todo)} Letterboxd pages to read, giving it {LETTERBOXD_MINUTES} minutes")
 
     today = date.today().isoformat()
-    session = requests.Session()
-    for tmdb_id in todo:
+    deadline = time.monotonic() + LETTERBOXD_MINUTES * 60
+    blocked = threading.Event()
+    local = threading.local()
+
+    def read(tmdb_id: str) -> bool:
+        if blocked.is_set() or time.monotonic() > deadline:
+            return False
+        if not hasattr(local, "session"):
+            local.session = requests.Session()
         try:
-            page = ratings.letterboxd_rating(session, int(tmdb_id))
+            page = ratings.letterboxd_rating(local.session, int(tmdb_id))
             lb[tmdb_id] = {**(page or {}), "fetched": today}
+            return True
         except ratings.LetterboxdBlocked as err:
-            log(f"Letterboxd is refusing requests ({err}), stopping for today")
-            return
+            if not blocked.is_set():
+                blocked.set()
+                log(f"Letterboxd is refusing requests ({err}), stopping for today")
         except requests.RequestException as err:
             log(f"Letterboxd failed for {tmdb_id}: {err}")
-        time.sleep(LETTERBOXD_DELAY)
+        finally:
+            time.sleep(LETTERBOXD_DELAY)
+        return False
+
+    with ThreadPoolExecutor(max_workers=LETTERBOXD_WORKERS) as pool:
+        done = sum(pool.map(read, todo))
+    log(f"Read {done} Letterboxd pages, {len(todo) - done} left for the next run")
 
 
 def coverage(catalog: list[dict], field: str) -> str:
