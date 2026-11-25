@@ -5,28 +5,40 @@
 	import ImportPanel from '#lib/components/ImportPanel.svelte';
 	import PickReveal from '#lib/components/PickReveal.svelte';
 	import Toast from '#lib/components/Toast.svelte';
+	import UsernameForm from '#lib/components/UsernameForm.svelte';
+	import { combine, loadCatalog } from '#lib/catalog.js';
 	import { getSetting, listMyFilms, setSetting } from '#lib/db.js';
 	import { allGenres, applyFilters, defaultFilters, type Filters } from '#lib/filters.js';
 	import type { ImportResult } from '#lib/import.js';
 	import type { ExportEntry } from '#lib/letterboxd-zip.js';
-	import type { ListedFilm } from '#lib/types.js';
+	import { syncDiary, UnknownUserError, type SyncResult } from '#lib/sync.js';
+	import type { CatalogFilm, ListedFilm, MyFilm } from '#lib/types.js';
 
-	let films = $state<ListedFilm[] | null>(null);
+	const RESYNC_AFTER_MS = 60_000;
+
+	let myFilms = $state<MyFilm[] | null>(null);
+	let catalog = $state<CatalogFilm[]>([]);
 	let filters = $state<Filters>(structuredClone(defaultFilters));
 	let unmatched = $state<ExportEntry[]>([]);
+	let username = $state<string | null>(null);
+	let syncStatus = $state('');
 	let picked = $state<ListedFilm | null>(null);
 	let showImport = $state(false);
-	let toast = $state<{ message: string; undo: () => void } | null>(null);
+	let toast = $state<{ message: string; undo: () => unknown } | null>(null);
 	let loaded = false;
+	let lastSync = 0;
 
-	const visible = $derived(films ? applyFilters(films, filters) : []);
-	const genres = $derived(films ? allGenres(films) : []);
+	const films = $derived(myFilms ? combine(myFilms, catalog) : []);
+	const visible = $derived(applyFilters(films, filters));
+	const genres = $derived(allGenres(films));
 
 	onMount(async () => {
-		films = await listMyFilms();
+		[myFilms, catalog] = await Promise.all([listMyFilms(), loadCatalog()]);
 		filters = { ...defaultFilters, ...(await getSetting<Filters>('filters')) };
 		unmatched = (await getSetting<ExportEntry[]>('unmatched')) ?? [];
+		username = (await getSetting<string>('username')) ?? null;
 		loaded = true;
+		void sync();
 	});
 
 	$effect(() => {
@@ -34,10 +46,54 @@
 		if (loaded) void setSetting('filters', snapshot);
 	});
 
+	async function refresh() {
+		myFilms = await listMyFilms();
+	}
+
+	async function sync(): Promise<SyncResult | undefined> {
+		if (!username) return;
+		lastSync = Date.now();
+		syncStatus = 'Checking your diary...';
+		try {
+			const result = await syncDiary(username, catalog);
+			await refresh();
+			syncStatus = `Synced with ${username}'s diary`;
+			return result;
+		} catch (err) {
+			syncStatus =
+				err instanceof UnknownUserError
+					? err.message
+					: "Couldn't reach Letterboxd. Your films are still here, try again later.";
+		}
+	}
+
+	async function saveUsername(name: string) {
+		const previous = username;
+		username = name;
+		await setSetting('username', name);
+
+		const result = await sync();
+		if (!result) return;
+		toast = {
+			message: result.added ? `Added ${result.added} films from ${name}'s diary` : `Saved ${name}`,
+			undo: async () => {
+				username = previous;
+				await setSetting('username', previous);
+				await result.undo();
+				await refresh();
+				syncStatus = '';
+			}
+		};
+	}
+
+	function onFocus() {
+		if (Date.now() - lastSync > RESYNC_AFTER_MS) void sync();
+	}
+
 	async function onImported(result: ImportResult) {
 		unmatched = result.unmatched;
 		await setSetting('unmatched', $state.snapshot(unmatched));
-		films = await listMyFilms();
+		await refresh();
 		showImport = false;
 	}
 
@@ -57,26 +113,37 @@
 	<title>What to Watch</title>
 </svelte:head>
 
-{#if films === null}
+<svelte:window onfocus={onFocus} />
+
+{#if myFilms === null}
 	<p class="loading">Loading...</p>
-{:else if films.length === 0 || showImport}
+{:else if myFilms.length === 0 || showImport}
 	<section class="intro">
 		<h1>What are we watching tonight?</h1>
 		<p>Bring in your Letterboxd history. It stays in this browser and is never uploaded.</p>
+
+		<h2>Your username</h2>
+		<p>Your latest diary entries come in right away, and new ones show up every time you visit.</p>
+		<UsernameForm {username} onSave={saveUsername} />
+		{#if syncStatus}<p class="status">{syncStatus}</p>{/if}
+
+		<h2>Your full history</h2>
+		<p>The diary feed only has your recent entries. For everything, including your watchlist:</p>
 		<ol>
 			<li>On Letterboxd, open Settings and go to the Data tab</li>
 			<li>Click "Export your data" and save the ZIP</li>
 			<li>Drop the ZIP below</li>
 		</ol>
 		<ImportPanel {onImported} />
-		{#if films.length}
+		{#if myFilms.length}
 			<p><button class="button" onclick={() => (showImport = false)}>Back to my films</button></p>
 		{/if}
 	</section>
 {:else}
 	<div class="top">
 		<h1>
-			My films <span class="counter" aria-label="{visible.length} films shown">
+			{filters.list === 'discover' ? 'Not seen yet' : 'My films'}
+			<span class="counter" aria-label="{visible.length} films shown">
 				{String(visible.length).padStart(5, '0')}
 			</span>
 		</h1>
@@ -85,7 +152,7 @@
 		</button>
 	</div>
 
-	<FilterBar bind:filters {genres} onReset={resetFilters} />
+	<FilterBar bind:filters {genres} hasCatalog={catalog.length > 0} onReset={resetFilters} />
 
 	{#if visible.length}
 		<FilmGrid films={visible} />
@@ -94,18 +161,22 @@
 	{/if}
 
 	<div class="bottom">
-		{#if unmatched.length}
-			<details>
-				<summary>
-					{unmatched.length === 1 ? '1 film' : `${unmatched.length} films`} couldn't be matched
-				</summary>
-				<ul>
-					{#each unmatched as entry (entry.name + entry.year)}
-						<li>{entry.name}{entry.year ? ` (${entry.year})` : ''}</li>
-					{/each}
-				</ul>
-			</details>
-		{/if}
+		<div class="account">
+			<UsernameForm {username} onSave={saveUsername} />
+			{#if syncStatus}<p class="status">{syncStatus}</p>{/if}
+			{#if unmatched.length}
+				<details>
+					<summary>
+						{unmatched.length === 1 ? '1 film' : `${unmatched.length} films`} couldn't be matched
+					</summary>
+					<ul>
+						{#each unmatched as entry (entry.name + entry.year)}
+							<li>{entry.name}{entry.year ? ` (${entry.year})` : ''}</li>
+						{/each}
+					</ul>
+				</details>
+			{/if}
+		</div>
 		<button class="button" onclick={() => (showImport = true)}>Import a newer export</button>
 	</div>
 {/if}
@@ -118,7 +189,7 @@
 	<Toast
 		message={toast.message}
 		onUndo={() => {
-			toast?.undo();
+			void toast?.undo();
 			toast = null;
 		}}
 		onDismiss={() => (toast = null)}
@@ -141,15 +212,26 @@
 		margin-bottom: 12px;
 	}
 
+	.intro h2 {
+		font-size: 30px;
+		margin: 32px 0 6px;
+	}
+
 	.intro ol {
 		padding-left: 1.4em;
-		margin: 18px 0 24px;
+		margin: 14px 0 24px;
 	}
 
 	.intro li::marker {
 		font-family: var(--font-screen);
 		font-size: 20px;
 		color: var(--phosphor);
+	}
+
+	.status {
+		color: var(--dim);
+		font-size: 12px;
+		margin: 8px 0 0;
 	}
 
 	.top {
@@ -190,6 +272,11 @@
 		justify-content: space-between;
 		gap: 16px;
 		margin-top: 40px;
+	}
+
+	.account {
+		display: grid;
+		gap: 10px;
 	}
 
 	details {

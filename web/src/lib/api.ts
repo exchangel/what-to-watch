@@ -23,3 +23,21 @@ export function matchFilm(title: string, year: number | null, uri: string | null
 export function posterUrl(path: string | null, width: 185 | 342 | 500 = 342) {
 	return path ? `https://image.tmdb.org/t/p/w${width}${path}` : null;
 }
+
+export interface DiaryEntry {
+	tmdbId: number;
+	title: string;
+	year: number | null;
+	watchedDate: string | null;
+	rating: number | null;
+	rewatch: boolean;
+	liked: boolean;
+}
+
+export function getDiary(username: string) {
+	return get<DiaryEntry[]>(`/rss/${encodeURIComponent(username)}`);
+}
+
+export function getMovie(tmdbId: number) {
+	return get<Film>(`/movie/${tmdbId}`);
+}
