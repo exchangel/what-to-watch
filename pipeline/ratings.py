@@ -26,8 +26,8 @@ def parse_omdb_rt(data: dict) -> int | None:
     return None
 
 
-class OmdbLimitReached(Exception):
-    pass
+class OmdbRefused(Exception):
+    """The key is wrong, not activated yet, or out of requests for today."""
 
 
 def rotten_tomatoes(imdb_id: str, api_key: str) -> int | None:
@@ -35,11 +35,11 @@ def rotten_tomatoes(imdb_id: str, api_key: str) -> int | None:
         "https://www.omdbapi.com/", params={"i": imdb_id, "apikey": api_key}, timeout=30
     )
     if res.status_code == 401:
-        raise OmdbLimitReached(res.text)
+        raise OmdbRefused(res.json().get("Error", res.text))
     res.raise_for_status()
     data = res.json()
     if data.get("Error") == "Request limit reached!":
-        raise OmdbLimitReached(data["Error"])
+        raise OmdbRefused(data["Error"])
     return parse_omdb_rt(data)
 
 
