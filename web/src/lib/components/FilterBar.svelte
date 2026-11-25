@@ -4,13 +4,42 @@
 	let {
 		filters = $bindable(),
 		genres,
+		hasCatalog,
 		onReset
-	}: { filters: Filters; genres: string[]; onReset: () => void } = $props();
+	}: { filters: Filters; genres: string[]; hasCatalog: boolean; onReset: () => void } = $props();
 
-	const lists = [
-		{ value: 'all', label: 'All' },
+	const lists: { value: Filters['list']; label: string }[] = $derived([
+		{ value: 'all', label: 'All mine' },
 		{ value: 'watched', label: 'Watched' },
-		{ value: 'watchlist', label: 'Watchlist' }
+		{ value: 'watchlist', label: 'Watchlist' },
+		...(hasCatalog ? [{ value: 'discover' as const, label: 'Not seen yet' }] : [])
+	]);
+
+	const scoreFilters = [
+		{
+			key: 'minLb',
+			label: 'Letterboxd',
+			options: [3, 3.5, 3.8, 4].map((v) => [v, `${v}+`])
+		},
+		{
+			key: 'minImdb',
+			label: 'IMDb',
+			options: [6, 6.5, 7, 7.5, 8].map((v) => [v, `${v}+`])
+		},
+		{
+			key: 'minRt',
+			label: 'RT',
+			options: [60, 75, 90].map((v) => [v, `${v}%+`])
+		},
+		{
+			key: 'minVotes',
+			label: 'Votes',
+			options: [
+				[1000, '1k+'],
+				[10000, '10k+'],
+				[100000, '100k+']
+			]
+		}
 	] as const;
 
 	// Clicking a genre cycles it: any -> must have -> must not have -> any.
@@ -87,6 +116,27 @@
 		{#if !isDefault(filters)}
 			<button class="link" onclick={onReset}>Reset filters</button>
 		{/if}
+	</div>
+
+	<div class="row scores">
+		{#each scoreFilters as score (score.key)}
+			<label>
+				{score.label}
+				<select
+					value={filters[score.key] ?? ''}
+					onchange={(e) => (filters[score.key] = numberOrNull(e.currentTarget.value))}
+				>
+					<option value="">Any</option>
+					{#each score.options as [value, label] (value)}
+						<option {value}>{label}</option>
+					{/each}
+				</select>
+			</label>
+		{/each}
+		<label class="check">
+			<input type="checkbox" bind:checked={filters.keepUnrated} />
+			Keep films with no score yet
+		</label>
 	</div>
 
 	{#if genres.length}
@@ -171,6 +221,16 @@
 		text-decoration: underline;
 		cursor: pointer;
 		margin-left: auto;
+	}
+
+	.scores {
+		margin-top: 10px;
+	}
+
+	.check input {
+		width: auto;
+		margin: 0 4px 0 0;
+		vertical-align: middle;
 	}
 
 	.genres {

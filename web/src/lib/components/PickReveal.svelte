@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { posterUrl } from '#lib/api.js';
 	import type { ListedFilm } from '#lib/types.js';
+	import Scores from './Scores.svelte';
 
 	let {
 		film,
@@ -36,6 +37,12 @@
 						.join(', ')}
 				</p>
 				{#if film.genres.length}<p class="meta">{film.genres.join(', ')}</p>{/if}
+				<p class="scores"><Scores {film} /></p>
+				<p class="meta">
+					<a href="https://letterboxd.com/tmdb/{film.tmdbId}/" target="_blank" rel="noopener">
+						Open on Letterboxd
+					</a>
+				</p>
 				<div class="actions">
 					<button class="button primary" onclick={onAnother}>Pick another</button>
 					<button class="button" bind:this={closeButton} onclick={onClose}>Close</button>
@@ -104,6 +111,10 @@
 	.meta {
 		margin: 0 0 4px;
 		color: var(--dim);
+	}
+
+	.scores {
+		margin: 10px 0;
 	}
 
 	.actions {

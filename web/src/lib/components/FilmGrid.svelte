@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { posterUrl } from '#lib/api.js';
 	import type { ListedFilm } from '#lib/types.js';
+	import Scores from './Scores.svelte';
 
 	let { films }: { films: ListedFilm[] } = $props();
 
@@ -28,8 +29,9 @@
 				{[film.directors[0], film.year, film.runtime && `${film.runtime}\u00a0min`]
 					.filter(Boolean)
 					.join(', ')}
-				{#if film.rating}<span class="stars">★{film.rating}</span>{/if}
+				{#if film.rating}<span class="stars" title="Your rating">★{film.rating}</span>{/if}
 			</p>
+			<Scores {film} />
 		</li>
 	{/each}
 </ul>

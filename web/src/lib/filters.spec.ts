@@ -22,7 +22,13 @@ function film(id: number, over: Partial<ListedFilm>): ListedFilm {
 		rewatch: false,
 		inWatchlist: false,
 		watchlistAdded: null,
-		source: 'zip',
+		imdbRating: null,
+		imdbVotes: null,
+		rt: null,
+		lbRating: null,
+		lbVotes: null,
+		lbSlug: null,
+		mine: true,
 		...over
 	};
 }
@@ -31,6 +37,12 @@ const films = [
 	film(1, { year: 1979, runtime: 162, genres: ['Drama', 'Science Fiction'] }),
 	film(2, { year: 2019, runtime: 95, genres: ['Comedy'] }),
 	film(3, { year: 2021, runtime: null, genres: ['Horror'], watched: false, inWatchlist: true })
+];
+
+const rated = [
+	film(10, { mine: false, imdbRating: 8.2, imdbVotes: 500000, rt: 95, lbRating: 4.2 }),
+	film(11, { mine: false, imdbRating: 6.1, imdbVotes: 2000, rt: 40, lbRating: 2.9 }),
+	film(12, { mine: false, imdbRating: 7.5, imdbVotes: 80000, rt: null, lbRating: null })
 ];
 
 const ids = (f: Partial<Filters>) =>
@@ -58,5 +70,19 @@ describe('applyFilters', () => {
 	it('splits watched and watchlist', () => {
 		expect(ids({ list: 'watched' })).toEqual([1, 2]);
 		expect(ids({ list: 'watchlist' })).toEqual([3]);
+	});
+
+	it('shows films I have not seen in discover', () => {
+		const discover = applyFilters([...films, ...rated], { ...defaultFilters, list: 'discover' });
+		expect(discover.map((f) => f.tmdbId)).toEqual([10, 11, 12]);
+	});
+
+	it('filters by minimum ratings and votes', () => {
+		const ids = (f: Partial<Filters>) =>
+			applyFilters(rated, { ...defaultFilters, list: 'discover', ...f }).map((x) => x.tmdbId);
+		expect(ids({ minImdb: 7 })).toEqual([10, 12]);
+		expect(ids({ minVotes: 50000 })).toEqual([10, 12]);
+		expect(ids({ minRt: 90 })).toEqual([10]);
+		expect(ids({ minLb: 3.5, keepUnrated: true })).toEqual([10, 12]);
 	});
 });
