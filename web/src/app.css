@@ -1,0 +1,106 @@
+:root {
+	--night: #160c16;
+	--panel: #25121f;
+	--plum: #6e2a5e;
+	--plum-light: #9a4686;
+	--phosphor: #e7b8da;
+	--text: #ede4ea;
+	--dim: #a68d9f;
+	--amber: #f2b84b;
+
+	--font-screen: 'VT323', 'Courier New', monospace;
+	--font-body: Verdana, Tahoma, sans-serif;
+
+	--glow: 0 0 6px rgb(231 184 218 / 0.55);
+
+	color-scheme: dark;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+html {
+	background: var(--night);
+}
+
+body {
+	margin: 0;
+	min-height: 100vh;
+	color: var(--text);
+	font: 14px/1.6 var(--font-body);
+}
+
+/* Faint CRT scanlines over everything. Static, so it costs nothing and never distracts. */
+body::after {
+	content: '';
+	position: fixed;
+	inset: 0;
+	pointer-events: none;
+	background: repeating-linear-gradient(to bottom, transparent 0 2px, rgb(0 0 0 / 0.18) 2px 3px);
+	z-index: 100;
+}
+
+h1,
+h2,
+h3 {
+	font-family: var(--font-screen);
+	font-weight: 400;
+	color: var(--phosphor);
+	text-shadow: var(--glow);
+	line-height: 1.1;
+	margin: 0;
+}
+
+a {
+	color: var(--phosphor);
+}
+
+:focus-visible {
+	outline: 2px solid var(--amber);
+	outline-offset: 2px;
+}
+
+/* Old-school bevelled buttons. */
+.button {
+	font: 13px var(--font-body);
+	color: var(--text);
+	background: var(--panel);
+	border: 2px outset var(--plum-light);
+	padding: 0.35em 0.9em;
+	cursor: pointer;
+}
+
+.button:active {
+	border-style: inset;
+}
+
+.button.primary {
+	color: var(--night);
+	background: var(--amber);
+	border-color: #f7d48c;
+	font-weight: bold;
+}
+
+.button:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation: none !important;
+		transition: none !important;
+	}
+}
