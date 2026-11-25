@@ -1,0 +1,8 @@
+{
+	"name": "what-to-watch-api",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-11-01",
+	"vars": {
+		"ALLOWED_ORIGINS": "https://what-to-watch.leventb151.workers.dev,http://localhost:5173"
+	}
+}
