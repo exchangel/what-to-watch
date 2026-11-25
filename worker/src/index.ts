@@ -1,5 +1,6 @@
 import { tmdbIdFromLetterboxd } from './letterboxd';
 import { pickBestMatch } from './match';
+import { fetchDiary, USERNAME } from './rss';
 import { getFilm, searchMovies } from './tmdb';
 
 interface Env {
@@ -8,6 +9,8 @@ interface Env {
 }
 
 const WEEK = 7 * 24 * 60 * 60;
+// Short enough that a newly logged film shows up within a minute.
+const RSS_CACHE = 60;
 
 function json(body: unknown, status = 200, maxAge = 0): Response {
 	return new Response(JSON.stringify(body), {
@@ -49,6 +52,14 @@ async function route(url: URL, env: Env): Promise<Response> {
 	if (movie) {
 		const film = await getFilm(env.TMDB_TOKEN, Number(movie[1]));
 		return film ? json(film, 200, WEEK) : json({ error: 'not found' }, 404, WEEK);
+	}
+
+	const rss = url.pathname.match(/^\/rss\/([^/]+)$/);
+	if (rss) {
+		const username = rss[1].toLowerCase();
+		if (!USERNAME.test(username)) return json({ error: 'invalid username' }, 400);
+		const diary = await fetchDiary(username);
+		return diary ? json(diary, 200, RSS_CACHE) : json({ error: 'no such user' }, 404, RSS_CACHE);
 	}
 
 	return json({ error: 'not found' }, 404);
