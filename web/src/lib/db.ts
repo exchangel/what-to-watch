@@ -1,5 +1,5 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
-import type { Film, ListedFilm, UserFilm } from './types';
+import type { Film, MyFilm, UserFilm } from './types';
 
 interface Schema extends DBSchema {
 	films: { key: number; value: Film };
@@ -30,7 +30,7 @@ export function db() {
 	return dbPromise;
 }
 
-export async function listMyFilms(): Promise<ListedFilm[]> {
+export async function listMyFilms(): Promise<MyFilm[]> {
 	const d = await db();
 	const [films, userFilms] = await Promise.all([d.getAll('films'), d.getAll('userFilms')]);
 	const byId = new Map(films.map((f) => [f.tmdbId, f]));
