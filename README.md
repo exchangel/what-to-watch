@@ -29,7 +29,7 @@ npm run build   # static output goes to web/build
 
 ## Deploying
 
-Every push to `main` builds the site and deploys it to Cloudflare Pages (see `.github/workflows/deploy.yml`). The workflow needs two repo secrets: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+Every push to `main` builds the site and deploys it to Cloudflare as a static-assets Worker (see `web/wrangler.jsonc` and `.github/workflows/deploy.yml`). The workflow needs two repo secrets: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 
 ## Data sources
 
