@@ -46,9 +46,10 @@ function inList(film: ListedFilm, list: Filters['list']) {
 	}
 }
 
-export function applyFilters(films: ListedFilm[], f: Filters): ListedFilm[] {
+// Recommendations use the same filters but pick from every unwatched film, whatever the list.
+export function applyFilters(films: ListedFilm[], f: Filters, ignoreList = false): ListedFilm[] {
 	return films.filter((film) => {
-		if (!inList(film, f.list)) return false;
+		if (!ignoreList && !inList(film, f.list)) return false;
 
 		// Films without a year or runtime are hidden only when that filter is in use.
 		if (f.yearFrom && (!film.year || film.year < f.yearFrom)) return false;

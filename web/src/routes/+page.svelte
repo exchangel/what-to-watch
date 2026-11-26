@@ -1,311 +1,142 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-	import FilmGrid from '#lib/components/FilmGrid.svelte';
+	import FilmCard from '#lib/components/FilmCard.svelte';
 	import FilterBar from '#lib/components/FilterBar.svelte';
-	import ImportPanel from '#lib/components/ImportPanel.svelte';
+	import Intro from '#lib/components/Intro.svelte';
 	import PickReveal from '#lib/components/PickReveal.svelte';
-	import Toast from '#lib/components/Toast.svelte';
-	import UsernameForm from '#lib/components/UsernameForm.svelte';
-	import { combine, loadCatalog } from '#lib/catalog.js';
-	import { getSetting, listMyFilms, setSetting } from '#lib/db.js';
-	import {
-		allGenres,
-		applyFilters,
-		defaultFilters,
-		restoreFilters,
-		type Filters
-	} from '#lib/filters.js';
-	import type { ImportResult } from '#lib/import.js';
-	import type { ExportEntry } from '#lib/letterboxd-zip.js';
-	import { ApiError } from '#lib/api.js';
-	import { syncDiary, UnknownUserError, type SyncResult } from '#lib/sync.js';
-	import type { CatalogFilm, ListedFilm, MyFilm } from '#lib/types.js';
+	import SeedPicker from '#lib/components/SeedPicker.svelte';
+	import { allGenres, isDefault } from '#lib/filters.js';
+	import { library } from '#lib/library.svelte.js';
+	import { tonight } from '#lib/tonight.svelte.js';
+	import type { ListedFilm } from '#lib/types.js';
 
-	const RESYNC_AFTER_MS = 60_000;
-
-	let myFilms = $state.raw<MyFilm[] | null>(null);
-	let catalog = $state.raw<CatalogFilm[]>([]);
-	let filters = $state<Filters>(structuredClone(defaultFilters));
-	let unmatched = $state<ExportEntry[]>([]);
-	let username = $state<string | null>(null);
-	let syncStatus = $state('');
 	let picked = $state<ListedFilm | null>(null);
-	let showImport = $state(false);
-	let toast = $state<{ message: string; undo: () => unknown } | null>(null);
-	let catalogLoaded = $state(false);
-	let loaded = false;
-	let lastSync = 0;
 
-	const films = $derived(myFilms ? combine(myFilms, catalog) : []);
-	const visible = $derived(applyFilters(films, filters));
-	const genres = $derived(allGenres(films));
-
-	onMount(async () => {
-		// The catalog is a few megabytes, so show my films first and add it when it arrives.
-		const catalogLoading = loadCatalog();
-		myFilms = await listMyFilms();
-		filters = restoreFilters(await getSetting<Filters>('filters'));
-		unmatched = (await getSetting<ExportEntry[]>('unmatched')) ?? [];
-		username = (await getSetting<string>('username')) ?? null;
-		loaded = true;
-		catalog = await catalogLoading;
-		catalogLoaded = true;
-		void sync();
-	});
+	const genres = $derived(allGenres(library.films));
+	const seedTitles = $derived(library.seeds.flatMap((id) => library.byId.get(id)?.title ?? []));
+	const titleOf = (id: number) => library.byId.get(id)?.title ?? '';
 
 	$effect(() => {
-		const snapshot = $state.snapshot(filters);
-		if (loaded) void setSetting('filters', snapshot);
+		void tonight.ranked;
+		tonight.update();
 	});
-
-	async function refresh() {
-		myFilms = await listMyFilms();
-	}
-
-	async function sync(): Promise<SyncResult | undefined> {
-		if (!username) return;
-		lastSync = Date.now();
-		syncStatus = 'Checking your diary...';
-		try {
-			const result = await syncDiary(username, catalog);
-			await refresh();
-			syncStatus = `Synced with ${username}'s diary`;
-			return result;
-		} catch (err) {
-			if (err instanceof UnknownUserError) {
-				syncStatus = err.message;
-			} else if (err instanceof TypeError || err instanceof ApiError) {
-				// fetch throws a TypeError when the network is down.
-				syncStatus = "Couldn't reach Letterboxd. Your films are still here, try again later.";
-			} else {
-				console.error(err);
-				syncStatus = `Syncing failed: ${err instanceof Error ? err.message : String(err)}`;
-			}
-		}
-	}
-
-	async function saveUsername(name: string) {
-		const previous = username;
-		username = name;
-		await setSetting('username', name);
-
-		const result = await sync();
-		if (!result) return;
-		toast = {
-			message: result.added ? `Added ${result.added} films from ${name}'s diary` : `Saved ${name}`,
-			undo: async () => {
-				username = previous;
-				await setSetting('username', previous);
-				await result.undo();
-				await refresh();
-				syncStatus = '';
-			}
-		};
-	}
-
-	function onFocus() {
-		if (Date.now() - lastSync > RESYNC_AFTER_MS) void sync();
-	}
-
-	async function onImported(result: ImportResult) {
-		unmatched = result.unmatched;
-		await setSetting('unmatched', $state.snapshot(unmatched));
-		await refresh();
-		showImport = false;
-	}
-
-	function resetFilters() {
-		const previous = $state.snapshot(filters);
-		filters = structuredClone(defaultFilters);
-		toast = { message: 'Filters reset', undo: () => (filters = previous) };
-	}
-
-	function pickRandom() {
-		const pool = visible.length > 1 ? visible.filter((f) => f !== picked) : visible;
-		picked = pool[Math.floor(Math.random() * pool.length)] ?? null;
-	}
 </script>
 
 <svelte:head>
 	<title>What to Watch</title>
 </svelte:head>
 
-<svelte:window onfocus={onFocus} />
-
-{#if myFilms === null}
+{#if library.myFilms === null}
 	<p class="loading">Loading...</p>
-{:else if myFilms.length === 0 || showImport}
-	<section class="intro">
-		<h1>What are we watching tonight?</h1>
-		<p>Bring in your Letterboxd history. It stays in this browser and is never uploaded.</p>
-
-		<h2>Your username</h2>
-		<p>Your latest diary entries come in right away, and new ones show up every time you visit.</p>
-		<UsernameForm {username} onSave={saveUsername} />
-		{#if syncStatus}<p class="status">{syncStatus}</p>{/if}
-
-		<h2>Your full history</h2>
-		<p>The diary feed only has your recent entries. For everything, including your watchlist:</p>
-		<ol>
-			<li>On Letterboxd, open Settings and go to the Data tab</li>
-			<li>Click "Export your data" and save the ZIP</li>
-			<li>Drop the ZIP below</li>
-		</ol>
-		<ImportPanel {onImported} />
-		{#if myFilms.length}
-			<p><button class="button" onclick={() => (showImport = false)}>Back to my films</button></p>
-		{/if}
-	</section>
+{:else if library.myFilms.length === 0}
+	<Intro />
 {:else}
-	<div class="top">
-		<h1>
-			{filters.list === 'discover' ? 'Not seen yet' : 'My films'}
-			<span class="counter" aria-label="{visible.length} films shown">
-				{String(visible.length).padStart(5, '0')}
-			</span>
-		</h1>
-		<button class="button primary" disabled={!visible.length} onclick={pickRandom}>
-			Pick one for me
-		</button>
-	</div>
+	<h1>
+		{#if seedTitles.length}
+			Like {seedTitles.join(', ')}
+		{:else}
+			Three for tonight
+		{/if}
+	</h1>
 
-	<FilterBar bind:filters {genres} hasCatalog={catalog.length > 0} onReset={resetFilters} />
+	<SeedPicker />
 
-	{#if visible.length}
-		<FilmGrid films={visible} />
-	{:else if filters.list === 'discover' && !catalogLoaded}
-		<p class="empty">Loading the catalog...</p>
+	<details class="filters" open={!isDefault(library.filters)}>
+		<summary>Filters{isDefault(library.filters) ? '' : ' (on)'}</summary>
+		<FilterBar
+			bind:filters={library.filters}
+			{genres}
+			hasCatalog={library.catalog.length > 0}
+			showLists={false}
+			onReset={() => library.resetFilters()}
+		/>
+	</details>
+
+	{#if !library.vectorsLoaded}
+		<p class="loading">Tuning in...</p>
+	{:else if !library.vectors}
+		<p class="empty">
+			Picks aren't available yet: the film catalog on this site is still being built. Your lists
+			work in the meantime.
+		</p>
+	{:else if !library.seeds.length && !tonight.taste?.liked.length}
+		<p class="empty">
+			There isn't enough in your history to go on yet. Rate or like a few films on Letterboxd, or
+			type a film you like above.
+		</p>
+	{:else if !tonight.cards.length}
+		<p class="empty">No films left that match these filters. Loosen one of them or reset them.</p>
 	{:else}
-		<p class="empty">No films match these filters. Loosen one of them or reset the filters.</p>
-	{/if}
-
-	<div class="bottom">
-		<div class="account">
-			<UsernameForm {username} onSave={saveUsername} />
-			{#if syncStatus}<p class="status">{syncStatus}</p>{/if}
-			{#if unmatched.length}
-				<details>
-					<summary>
-						{unmatched.length === 1 ? '1 film' : `${unmatched.length} films`} couldn't be matched
-					</summary>
-					<ul>
-						{#each unmatched as entry (entry.name + entry.year)}
-							<li>{entry.name}{entry.year ? ` (${entry.year})` : ''}</li>
-						{/each}
-					</ul>
-				</details>
-			{/if}
+		<div class="cards">
+			{#each tonight.cards as card, i (card.film.tmdbId)}
+				<FilmCard
+					film={card.film}
+					because={library.seeds.length === 1 ? [] : card.because.map(titleOf).filter(Boolean)}
+					becauseLabel={library.seeds.length ? 'Closest to' : undefined}
+					onPick={() => (picked = card.film)}
+					onSkip={() => tonight.skip(i)}
+					onNever={() => tonight.neverShow(i)}
+				/>
+			{/each}
 		</div>
-		<button class="button" onclick={() => (showImport = true)}>Import a newer export</button>
-	</div>
+
+		<div class="more">
+			<button class="button" onclick={() => tonight.shuffle()}>Shuffle</button>
+			<button class="button" disabled={!tonight.history.length} onclick={() => tonight.previous()}>
+				Previous
+			</button>
+		</div>
+	{/if}
 {/if}
 
 {#if picked}
-	<PickReveal film={picked} onAnother={pickRandom} onClose={() => (picked = null)} />
-{/if}
-
-{#if toast}
-	<Toast
-		message={toast.message}
-		onUndo={() => {
-			void toast?.undo();
-			toast = null;
-		}}
-		onDismiss={() => (toast = null)}
-	/>
+	<PickReveal film={picked} onClose={() => (picked = null)} />
 {/if}
 
 <style>
+	h1 {
+		font-size: clamp(36px, 6vw, 52px);
+		margin-bottom: 14px;
+	}
+
 	.loading {
 		font-family: var(--font-screen);
 		font-size: 26px;
 		color: var(--dim);
 	}
 
-	.intro {
-		max-width: 620px;
-	}
-
-	.intro h1 {
-		font-size: clamp(34px, 6vw, 48px);
-		margin-bottom: 12px;
-	}
-
-	.intro h2 {
-		font-size: 30px;
-		margin: 32px 0 6px;
-	}
-
-	.intro ol {
-		padding-left: 1.4em;
-		margin: 14px 0 24px;
-	}
-
-	.intro li::marker {
-		font-family: var(--font-screen);
-		font-size: 20px;
-		color: var(--phosphor);
-	}
-
-	.status {
-		color: var(--dim);
-		font-size: 12px;
-		margin: 8px 0 0;
-	}
-
-	.top {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: 12px;
-		margin-bottom: 16px;
-	}
-
-	.top h1 {
-		font-size: 40px;
-	}
-
-	/* Like an old hit counter, but it counts your films. */
-	.counter {
-		display: inline-block;
-		margin-left: 8px;
-		padding: 0 6px;
-		font-size: 30px;
-		letter-spacing: 0.08em;
-		color: var(--amber);
-		background: #000;
-		border: 2px inset var(--plum-light);
-		text-shadow: 0 0 6px rgb(242 184 75 / 0.6);
-		vertical-align: middle;
-	}
-
 	.empty {
 		color: var(--dim);
-	}
-
-	.bottom {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-start;
-		justify-content: space-between;
-		gap: 16px;
-		margin-top: 40px;
-	}
-
-	.account {
-		display: grid;
-		gap: 10px;
-	}
-
-	details {
-		color: var(--dim);
-		font-size: 12px;
 		max-width: 60ch;
 	}
 
-	summary {
+	.filters {
+		margin-bottom: 24px;
+	}
+
+	.filters summary {
 		cursor: pointer;
-		color: var(--text);
+		color: var(--dim);
+		font-size: 12px;
+		margin-bottom: 8px;
+	}
+
+	.cards {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 32px 28px;
+	}
+
+	.more {
+		display: flex;
+		justify-content: center;
+		gap: 10px;
+		margin-top: 32px;
+	}
+
+	@media (max-width: 760px) {
+		.cards {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 24px;
+		}
 	}
 </style>

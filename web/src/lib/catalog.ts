@@ -1,3 +1,4 @@
+import { readVectors, type Vectors } from './recommend';
 import type { CatalogFilm, Film, ListedFilm, MyFilm, Ratings } from './types';
 
 const NO_RATINGS: Ratings = {
@@ -15,6 +16,20 @@ export async function loadCatalog(): Promise<CatalogFilm[]> {
 		return res.ok ? ((await res.json()) as CatalogFilm[]) : [];
 	} catch {
 		return [];
+	}
+}
+
+/** Null when the site was deployed without vectors, as in local development. */
+export async function loadVectors(catalog: CatalogFilm[]): Promise<Vectors | null> {
+	try {
+		const res = await fetch('/vectors.bin');
+		if (!res.ok) return null;
+		return readVectors(
+			await res.arrayBuffer(),
+			catalog.map((f) => f.tmdbId)
+		);
+	} catch {
+		return null;
 	}
 }
 

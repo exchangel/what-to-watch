@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { buildTaste, closeness, pickDiverse, rank, readVectors, type Vectors } from './recommend';
+import {
+	anchorsFor,
+	buildTaste,
+	closeness,
+	pickDiverse,
+	rank,
+	readVectors,
+	type Vectors
+} from './recommend';
 import type { ListedFilm } from './types';
 
 // Four films in four dimensions: 1 and 2 point the same way, 3 and 4 elsewhere.
@@ -58,14 +66,13 @@ describe('buildTaste', () => {
 	];
 
 	it('splits films around my own average rating', () => {
-		const taste = buildTaste(history, vectors, []);
+		const taste = buildTaste(history, vectors);
 		expect(taste.liked.map((a) => a.tmdbId)).toEqual([1, 4]);
 		expect(taste.disliked.map((a) => a.tmdbId)).toEqual([3]);
 	});
 
-	it('counts films in the trash as a mild dislike', () => {
-		const taste = buildTaste(history, vectors, [2]);
-		expect(taste.disliked.find((a) => a.tmdbId === 2)?.weight).toBe(0.5);
+	it('anchorsFor skips films without a vector', () => {
+		expect(anchorsFor(vectors, [2, 99], 0.5)).toEqual([{ tmdbId: 2, row: 1, weight: 0.5 }]);
 	});
 });
 

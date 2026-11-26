@@ -61,12 +61,7 @@ function strongest(anchors: Anchor[]): Anchor[] {
  * What the user's history says about their taste. Ratings are compared with the
  * user's own average, so a 3 means something different for a harsh rater.
  */
-export function buildTaste(
-	films: ListedFilm[],
-	v: Vectors,
-	never: number[],
-	today = new Date()
-): Taste {
+export function buildTaste(films: ListedFilm[], v: Vectors, today = new Date()): Taste {
 	const watched = films.filter((f) => f.watched && v.rowOf.has(f.tmdbId));
 	const ratings = watched.flatMap((f) => (f.rating === null ? [] : [f.rating]));
 	const mean = ratings.length ? ratings.reduce((a, b) => a + b, 0) / ratings.length : 3;
@@ -87,11 +82,15 @@ export function buildTaste(
 			disliked.push({ tmdbId: film.tmdbId, row, weight: -weight });
 		}
 	}
-	for (const tmdbId of never) {
-		const row = v.rowOf.get(tmdbId);
-		if (row !== undefined) disliked.push({ tmdbId, row, weight: 0.5 });
-	}
 	return { liked: strongest(liked), disliked: strongest(disliked) };
+}
+
+/** Anchors for films picked by hand: the seeds, or the films in the trash. */
+export function anchorsFor(v: Vectors, tmdbIds: number[], weight: number): Anchor[] {
+	return tmdbIds.flatMap((tmdbId) => {
+		const row = v.rowOf.get(tmdbId);
+		return row === undefined ? [] : [{ tmdbId, row, weight }];
+	});
 }
 
 export interface Closeness {
