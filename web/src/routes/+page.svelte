@@ -17,6 +17,7 @@
 	} from '#lib/filters.js';
 	import type { ImportResult } from '#lib/import.js';
 	import type { ExportEntry } from '#lib/letterboxd-zip.js';
+	import { ApiError } from '#lib/api.js';
 	import { syncDiary, UnknownUserError, type SyncResult } from '#lib/sync.js';
 	import type { CatalogFilm, ListedFilm, MyFilm } from '#lib/types.js';
 
@@ -71,10 +72,15 @@
 			syncStatus = `Synced with ${username}'s diary`;
 			return result;
 		} catch (err) {
-			syncStatus =
-				err instanceof UnknownUserError
-					? err.message
-					: "Couldn't reach Letterboxd. Your films are still here, try again later.";
+			if (err instanceof UnknownUserError) {
+				syncStatus = err.message;
+			} else if (err instanceof TypeError || err instanceof ApiError) {
+				// fetch throws a TypeError when the network is down.
+				syncStatus = "Couldn't reach Letterboxd. Your films are still here, try again later.";
+			} else {
+				console.error(err);
+				syncStatus = `Syncing failed: ${err instanceof Error ? err.message : String(err)}`;
+			}
 		}
 	}
 
