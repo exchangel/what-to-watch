@@ -16,8 +16,8 @@
 
 	const RESYNC_AFTER_MS = 60_000;
 
-	let myFilms = $state<MyFilm[] | null>(null);
-	let catalog = $state<CatalogFilm[]>([]);
+	let myFilms = $state.raw<MyFilm[] | null>(null);
+	let catalog = $state.raw<CatalogFilm[]>([]);
 	let filters = $state<Filters>(structuredClone(defaultFilters));
 	let unmatched = $state<ExportEntry[]>([]);
 	let username = $state<string | null>(null);
@@ -25,6 +25,7 @@
 	let picked = $state<ListedFilm | null>(null);
 	let showImport = $state(false);
 	let toast = $state<{ message: string; undo: () => unknown } | null>(null);
+	let catalogLoaded = $state(false);
 	let loaded = false;
 	let lastSync = 0;
 
@@ -33,11 +34,15 @@
 	const genres = $derived(allGenres(films));
 
 	onMount(async () => {
-		[myFilms, catalog] = await Promise.all([listMyFilms(), loadCatalog()]);
+		// The catalog is a few megabytes, so show my films first and add it when it arrives.
+		const catalogLoading = loadCatalog();
+		myFilms = await listMyFilms();
 		filters = { ...defaultFilters, ...(await getSetting<Filters>('filters')) };
 		unmatched = (await getSetting<ExportEntry[]>('unmatched')) ?? [];
 		username = (await getSetting<string>('username')) ?? null;
 		loaded = true;
+		catalog = await catalogLoading;
+		catalogLoaded = true;
 		void sync();
 	});
 
@@ -156,6 +161,8 @@
 
 	{#if visible.length}
 		<FilmGrid films={visible} />
+	{:else if filters.list === 'discover' && !catalogLoaded}
+		<p class="empty">Loading the catalog...</p>
 	{:else}
 		<p class="empty">No films match these filters. Loosen one of them or reset the filters.</p>
 	{/if}
