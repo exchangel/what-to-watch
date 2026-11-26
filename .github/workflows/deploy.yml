@@ -38,6 +38,8 @@ jobs:
         run: |
           if git fetch --depth 1 origin data; then
             git show origin/data:catalog.json > build/catalog.json
+            # Older data has no vectors yet. The site then shows lists but no picks.
+            git show origin/data:vectors.bin > build/vectors.bin || rm -f build/vectors.bin
           else
             echo "No catalog yet, the site will work without ratings"
           fi
