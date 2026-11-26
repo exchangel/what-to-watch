@@ -19,30 +19,6 @@ def imdb_ratings() -> dict[str, tuple[float, int]]:
     return {r["tconst"]: (float(r["averageRating"]), int(r["numVotes"])) for r in rows}
 
 
-def parse_omdb_rt(data: dict) -> int | None:
-    for rating in data.get("Ratings", []):
-        if rating["Source"] == "Rotten Tomatoes":
-            return int(rating["Value"].rstrip("%"))
-    return None
-
-
-class OmdbRefused(Exception):
-    """The key is wrong, not activated yet, or out of requests for today."""
-
-
-def rotten_tomatoes(imdb_id: str, api_key: str) -> int | None:
-    res = requests.get(
-        "https://www.omdbapi.com/", params={"i": imdb_id, "apikey": api_key}, timeout=30
-    )
-    if res.status_code == 401:
-        raise OmdbRefused(res.json().get("Error", res.text))
-    res.raise_for_status()
-    data = res.json()
-    if data.get("Error") == "Request limit reached!":
-        raise OmdbRefused(data["Error"])
-    return parse_omdb_rt(data)
-
-
 LD_JSON = re.compile(r'<script type="application/ld\+json">(.*?)</script>', re.S)
 
 

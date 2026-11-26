@@ -3,8 +3,8 @@
     python build_catalog.py <data dir>
 
 Everything fetched is cached in <data dir>/cache, so each run only does the
-new and the stale parts. OMDb is capped and Letterboxd is read slowly within a
-time limit, so they fill up over a few days, most popular films first.
+new and the stale parts. Letterboxd is read slowly within a time limit, so its
+scores fill up over a few days, most popular films first.
 """
 
 import json
@@ -24,12 +24,11 @@ from tmdb import Tmdb
 CATALOG_SIZE = 20_000
 MIN_VOTES = 100
 FILM_REFRESHES_PER_RUN = 1500
-OMDB_PER_RUN = 950  # the free key allows 1000 a day
 # Three readers, each waiting a second between pages: about two pages a second.
 LETTERBOXD_WORKERS = 3
 LETTERBOXD_DELAY = 1.0
 LETTERBOXD_MINUTES = 60
-STALE_DAYS = {"films": 60, "rt": 90, "letterboxd": 60}
+STALE_DAYS = {"films": 60, "letterboxd": 60}
 
 PUBLIC_FIELDS = [
     "tmdbId", "imdbId", "title", "year", "runtime", "genres",
@@ -60,14 +59,13 @@ def pick_work(keys: list[str], cache: dict, stale_days: int, limit: int) -> list
     return (missing + stale)[:limit]
 
 
-def to_public(film: dict, imdb: dict, rt: dict, lb: dict) -> dict:
+def to_public(film: dict, imdb: dict, lb: dict) -> dict:
     imdb_rating, imdb_votes = imdb.get(film["imdbId"], (None, None))
     lb_entry = lb.get(str(film["tmdbId"]), {})
     return {
         **{key: film[key] for key in PUBLIC_FIELDS},
         "imdbRating": imdb_rating,
         "imdbVotes": imdb_votes,
-        "rt": rt.get(film["imdbId"], {}).get("rt"),
         "lbRating": lb_entry.get("rating"),
         "lbVotes": lb_entry.get("votes"),
         "lbSlug": lb_entry.get("slug"),
@@ -84,21 +82,6 @@ def update_films(tmdb: Tmdb, ids: list[str], films: dict) -> None:
         for tmdb_id, film in zip(todo, pool.map(lambda i: tmdb.film(int(i)), todo), strict=True):
             if film:
                 films[tmdb_id] = {**film, "fetched": today}
-
-
-def update_rotten_tomatoes(imdb_ids: list[str], rt: dict, api_key: str) -> None:
-    todo = pick_work(imdb_ids, rt, STALE_DAYS["rt"], OMDB_PER_RUN)
-    log(f"Asking OMDb about {len(todo)} films")
-
-    today = date.today().isoformat()
-    for imdb_id in todo:
-        try:
-            rt[imdb_id] = {"rt": ratings.rotten_tomatoes(imdb_id, api_key), "fetched": today}
-        except ratings.OmdbRefused as err:
-            log(f"OMDb stopped answering ({err}), the rest waits for the next run")
-            return
-        except requests.RequestException as err:
-            log(f"OMDb failed for {imdb_id}: {err}")
 
 
 def update_letterboxd(ids: list[str], lb: dict) -> None:
@@ -143,7 +126,6 @@ def main(data_dir: Path) -> None:
     cache_dir = data_dir / "cache"
     cache_dir.mkdir(parents=True, exist_ok=True)
     films = load(cache_dir / "films.json")
-    rt = load(cache_dir / "rt.json")
     lb = load(cache_dir / "letterboxd.json")
 
     tmdb = Tmdb(os.environ["TMDB_TOKEN"])
@@ -154,22 +136,14 @@ def main(data_dir: Path) -> None:
     save(cache_dir / "films.json", films)
     ids = [i for i in ids if i in films]
 
-    imdb_ids = [films[i]["imdbId"] for i in ids if films[i]["imdbId"]]
-    omdb_key = os.environ.get("OMDB_API_KEY")
-    if omdb_key:
-        update_rotten_tomatoes(imdb_ids, rt, omdb_key)
-        save(cache_dir / "rt.json", rt)
-    else:
-        log("No OMDB_API_KEY, skipping Rotten Tomatoes")
-
     update_letterboxd(ids, lb)
     save(cache_dir / "letterboxd.json", lb)
 
     imdb = ratings.imdb_ratings()
-    catalog = [to_public(films[i], imdb, rt, lb) for i in ids]
+    catalog = [to_public(films[i], imdb, lb) for i in ids]
     save(data_dir / "catalog.json", catalog)
 
-    for field in ("imdbRating", "rt", "lbRating"):
+    for field in ("imdbRating", "lbRating"):
         log(coverage(catalog, field))
 
 

@@ -41,12 +41,10 @@ def test_to_public_merges_ratings_and_drops_private_fields():
     public = to_public(
         film,
         imdb={"tt0079944": (8.0, 150000)},
-        rt={"tt0079944": {"rt": 100, "fetched": days_ago(1)}},
         lb={"1398": {"rating": 4.39, "votes": 420111, "slug": "stalker", "fetched": days_ago(1)}},
     )
     assert public["imdbRating"] == 8.0
     assert public["imdbVotes"] == 150000
-    assert public["rt"] == 100
     assert public["lbRating"] == 4.39
     assert public["lbSlug"] == "stalker"
     assert "overview" not in public and "fetched" not in public
@@ -55,8 +53,8 @@ def test_to_public_merges_ratings_and_drops_private_fields():
 def test_to_public_without_ratings():
     film = {key: None for key in ["tmdbId", "imdbId", "title", "year", "runtime", "poster"]}
     film.update(genres=[], countries=[], language="en", directors=[], cast=[])
-    public = to_public(film, imdb={}, rt={}, lb={})
-    assert public["imdbRating"] is None and public["rt"] is None and public["lbRating"] is None
+    public = to_public(film, imdb={}, lb={})
+    assert public["imdbRating"] is None and public["lbRating"] is None
 
 
 def test_update_letterboxd_stops_when_blocked(monkeypatch):

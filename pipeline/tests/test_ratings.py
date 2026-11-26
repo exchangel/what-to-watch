@@ -1,4 +1,4 @@
-from ratings import parse_letterboxd_page, parse_omdb_rt
+from ratings import parse_letterboxd_page
 
 FILM_PAGE = """<html><head>
 <script type="application/ld+json">
@@ -20,14 +20,3 @@ def test_letterboxd_page_without_rating():
     )
     assert parse_letterboxd_page(page) is None
     assert parse_letterboxd_page("<html></html>") is None
-
-
-def test_reads_rotten_tomatoes_from_omdb():
-    data = {
-        "Ratings": [
-            {"Source": "Internet Movie Database", "Value": "8.0/10"},
-            {"Source": "Rotten Tomatoes", "Value": "100%"},
-        ]
-    }
-    assert parse_omdb_rt(data) == 100
-    assert parse_omdb_rt({"Ratings": []}) is None
