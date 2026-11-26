@@ -5,8 +5,15 @@
 		filters = $bindable(),
 		genres,
 		hasCatalog,
+		showLists = true,
 		onReset
-	}: { filters: Filters; genres: string[]; hasCatalog: boolean; onReset: () => void } = $props();
+	}: {
+		filters: Filters;
+		genres: string[];
+		hasCatalog: boolean;
+		showLists?: boolean;
+		onReset: () => void;
+	} = $props();
 
 	const lists: { value: Filters['list']; label: string }[] = $derived([
 		{ value: 'all', label: 'All mine' },
@@ -61,18 +68,20 @@
 
 <section class="filters" aria-label="Filters">
 	<div class="row">
-		<div class="tabs" role="radiogroup" aria-label="Which films">
-			{#each lists as list (list.value)}
-				<button
-					role="radio"
-					aria-checked={filters.list === list.value}
-					class:active={filters.list === list.value}
-					onclick={() => (filters.list = list.value)}
-				>
-					{list.label}
-				</button>
-			{/each}
-		</div>
+		{#if showLists}
+			<div class="tabs" role="radiogroup" aria-label="Which films">
+				{#each lists as list (list.value)}
+					<button
+						role="radio"
+						aria-checked={filters.list === list.value}
+						class:active={filters.list === list.value}
+						onclick={() => (filters.list = list.value)}
+					>
+						{list.label}
+					</button>
+				{/each}
+			</div>
+		{/if}
 
 		<label>
 			From

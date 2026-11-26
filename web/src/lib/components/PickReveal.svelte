@@ -7,7 +7,7 @@
 		film,
 		onAnother,
 		onClose
-	}: { film: ListedFilm; onAnother: () => void; onClose: () => void } = $props();
+	}: { film: ListedFilm; onAnother?: () => void; onClose: () => void } = $props();
 
 	let closeButton = $state<HTMLButtonElement>();
 	$effect(() => closeButton?.focus());
@@ -44,7 +44,9 @@
 					</a>
 				</p>
 				<div class="actions">
-					<button class="button primary" onclick={onAnother}>Pick another</button>
+					{#if onAnother}
+						<button class="button primary" onclick={onAnother}>Pick another</button>
+					{/if}
 					<button class="button" bind:this={closeButton} onclick={onClose}>Close</button>
 				</div>
 			</div>
