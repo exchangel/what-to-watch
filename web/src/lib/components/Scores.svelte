@@ -4,7 +4,7 @@
 	let { film }: { film: Ratings } = $props();
 </script>
 
-{#if film.imdbRating !== null || film.rt !== null || film.lbRating !== null}
+{#if film.imdbRating !== null || film.lbRating !== null}
 	<span class="scores">
 		{#if film.lbRating !== null}<span title="Letterboxd average">
 				LB {film.lbRating.toFixed(1)}
@@ -12,7 +12,6 @@
 		{#if film.imdbRating !== null}<span title="IMDb rating">
 				IMDb {film.imdbRating.toFixed(1)}
 			</span>{/if}
-		{#if film.rt !== null}<span title="Rotten Tomatoes critics score">RT {film.rt}%</span>{/if}
 	</span>
 {/if}
 

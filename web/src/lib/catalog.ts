@@ -3,7 +3,6 @@ import type { CatalogFilm, Film, ListedFilm, MyFilm, Ratings } from './types';
 const NO_RATINGS: Ratings = {
 	imdbRating: null,
 	imdbVotes: null,
-	rt: null,
 	lbRating: null,
 	lbVotes: null,
 	lbSlug: null
@@ -20,15 +19,15 @@ export async function loadCatalog(): Promise<CatalogFilm[]> {
 }
 
 export function withoutRatings(film: CatalogFilm): Film {
-	const { imdbRating, imdbVotes, rt, lbRating, lbVotes, lbSlug, ...rest } = film;
-	void [imdbRating, imdbVotes, rt, lbRating, lbVotes, lbSlug];
+	const { imdbRating, imdbVotes, lbRating, lbVotes, lbSlug, ...rest } = film;
+	void [imdbRating, imdbVotes, lbRating, lbVotes, lbSlug];
 	return rest;
 }
 
 function ratingsOf(film: CatalogFilm | undefined): Ratings {
 	if (!film) return NO_RATINGS;
-	const { imdbRating, imdbVotes, rt, lbRating, lbVotes, lbSlug } = film;
-	return { imdbRating, imdbVotes, rt, lbRating, lbVotes, lbSlug };
+	const { imdbRating, imdbVotes, lbRating, lbVotes, lbSlug } = film;
+	return { imdbRating, imdbVotes, lbRating, lbVotes, lbSlug };
 }
 
 export function combine(myFilms: MyFilm[], catalog: CatalogFilm[]): ListedFilm[] {

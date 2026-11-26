@@ -8,10 +8,9 @@ export interface Filters {
 	includeGenres: string[];
 	excludeGenres: string[];
 	minImdb: number | null;
-	minRt: number | null;
 	minLb: number | null;
 	minVotes: number | null;
-	// Most films get their RT and Letterboxd score over the first weeks, so this matters early on.
+	// New films get their Letterboxd score over the first weeks, so this matters early on.
 	keepUnrated: boolean;
 }
 
@@ -23,7 +22,6 @@ export const defaultFilters: Filters = {
 	includeGenres: [],
 	excludeGenres: [],
 	minImdb: null,
-	minRt: null,
 	minLb: null,
 	minVotes: null,
 	keepUnrated: false
@@ -62,7 +60,6 @@ export function applyFilters(films: ListedFilm[], f: Filters): ListedFilm[] {
 		if (f.excludeGenres.some((g) => film.genres.includes(g))) return false;
 
 		if (!atLeast(film.imdbRating, f.minImdb, f.keepUnrated)) return false;
-		if (!atLeast(film.rt, f.minRt, f.keepUnrated)) return false;
 		if (!atLeast(film.lbRating, f.minLb, f.keepUnrated)) return false;
 		if (!atLeast(film.imdbVotes ?? film.lbVotes, f.minVotes, f.keepUnrated)) return false;
 
@@ -72,6 +69,15 @@ export function applyFilters(films: ListedFilm[], f: Filters): ListedFilm[] {
 
 export function allGenres(films: ListedFilm[]): string[] {
 	return [...new Set(films.flatMap((f) => f.genres))].sort();
+}
+
+// Saved filters can be from an older version of the site, so unknown keys are dropped.
+export function restoreFilters(saved: Partial<Filters> | undefined): Filters {
+	const filters = structuredClone(defaultFilters);
+	for (const key of Object.keys(filters) as (keyof Filters)[]) {
+		if (saved?.[key] !== undefined) Object.assign(filters, { [key]: saved[key] });
+	}
+	return filters;
 }
 
 export function isDefault(f: Filters): boolean {

@@ -20,7 +20,6 @@ const catalogFilm = (tmdbId: number, imdbRating: number): CatalogFilm => ({
 	title: `Film ${tmdbId}`,
 	imdbRating,
 	imdbVotes: 1000,
-	rt: 90,
 	lbRating: 4,
 	lbVotes: 500,
 	lbSlug: `film-${tmdbId}`

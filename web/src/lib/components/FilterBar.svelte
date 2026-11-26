@@ -27,11 +27,6 @@
 			options: [6, 6.5, 7, 7.5, 8].map((v) => [v, `${v}+`])
 		},
 		{
-			key: 'minRt',
-			label: 'RT',
-			options: [60, 75, 90].map((v) => [v, `${v}%+`])
-		},
-		{
 			key: 'minVotes',
 			label: 'Votes',
 			options: [

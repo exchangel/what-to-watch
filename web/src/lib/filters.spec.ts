@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyFilters, defaultFilters, type Filters } from './filters';
+import { applyFilters, defaultFilters, restoreFilters, type Filters } from './filters';
 import type { ListedFilm } from './types';
 
 function film(id: number, over: Partial<ListedFilm>): ListedFilm {
@@ -24,7 +24,6 @@ function film(id: number, over: Partial<ListedFilm>): ListedFilm {
 		watchlistAdded: null,
 		imdbRating: null,
 		imdbVotes: null,
-		rt: null,
 		lbRating: null,
 		lbVotes: null,
 		lbSlug: null,
@@ -40,9 +39,9 @@ const films = [
 ];
 
 const rated = [
-	film(10, { mine: false, imdbRating: 8.2, imdbVotes: 500000, rt: 95, lbRating: 4.2 }),
-	film(11, { mine: false, imdbRating: 6.1, imdbVotes: 2000, rt: 40, lbRating: 2.9 }),
-	film(12, { mine: false, imdbRating: 7.5, imdbVotes: 80000, rt: null, lbRating: null })
+	film(10, { mine: false, imdbRating: 8.2, imdbVotes: 500000, lbRating: 4.2 }),
+	film(11, { mine: false, imdbRating: 6.1, imdbVotes: 2000, lbRating: 2.9 }),
+	film(12, { mine: false, imdbRating: 7.5, imdbVotes: 80000, lbRating: null })
 ];
 
 const ids = (f: Partial<Filters>) =>
@@ -82,7 +81,12 @@ describe('applyFilters', () => {
 			applyFilters(rated, { ...defaultFilters, list: 'discover', ...f }).map((x) => x.tmdbId);
 		expect(ids({ minImdb: 7 })).toEqual([10, 12]);
 		expect(ids({ minVotes: 50000 })).toEqual([10, 12]);
-		expect(ids({ minRt: 90 })).toEqual([10]);
 		expect(ids({ minLb: 3.5, keepUnrated: true })).toEqual([10, 12]);
 	});
+});
+
+it('restoreFilters drops keys the site no longer has', () => {
+	const saved = { minImdb: 7, minRt: 90 } as Partial<Filters>;
+	expect(restoreFilters(saved)).toEqual({ ...defaultFilters, minImdb: 7 });
+	expect(restoreFilters(undefined)).toEqual(defaultFilters);
 });

@@ -8,7 +8,13 @@
 	import UsernameForm from '#lib/components/UsernameForm.svelte';
 	import { combine, loadCatalog } from '#lib/catalog.js';
 	import { getSetting, listMyFilms, setSetting } from '#lib/db.js';
-	import { allGenres, applyFilters, defaultFilters, type Filters } from '#lib/filters.js';
+	import {
+		allGenres,
+		applyFilters,
+		defaultFilters,
+		restoreFilters,
+		type Filters
+	} from '#lib/filters.js';
 	import type { ImportResult } from '#lib/import.js';
 	import type { ExportEntry } from '#lib/letterboxd-zip.js';
 	import { syncDiary, UnknownUserError, type SyncResult } from '#lib/sync.js';
@@ -37,7 +43,7 @@
 		// The catalog is a few megabytes, so show my films first and add it when it arrives.
 		const catalogLoading = loadCatalog();
 		myFilms = await listMyFilms();
-		filters = { ...defaultFilters, ...(await getSetting<Filters>('filters')) };
+		filters = restoreFilters(await getSetting<Filters>('filters'));
 		unmatched = (await getSetting<ExportEntry[]>('unmatched')) ?? [];
 		username = (await getSetting<string>('username')) ?? null;
 		loaded = true;

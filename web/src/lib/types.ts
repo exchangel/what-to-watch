@@ -27,7 +27,6 @@ export interface UserFilm {
 export interface Ratings {
 	imdbRating: number | null;
 	imdbVotes: number | null;
-	rt: number | null;
 	lbRating: number | null;
 	lbVotes: number | null;
 	lbSlug: string | null;
