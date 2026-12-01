@@ -45,3 +45,28 @@ export function getMovie(tmdbId: number) {
 export async function getSummary(tmdbId: number) {
 	return (await get<{ summary: string | null }>(`/summary/${tmdbId}`))?.summary ?? null;
 }
+
+export interface RoomState {
+	version: number;
+	data: string;
+}
+
+export function getRoom(room: string) {
+	return get<RoomState>(`/sync/${room}`);
+}
+
+/** The new version, or what is there now if another device wrote first. */
+export async function putRoom(
+	room: string,
+	base: number,
+	data: string
+): Promise<{ version: number } | { conflict: RoomState }> {
+	const res = await fetch(`${API_URL}/sync/${room}`, {
+		method: 'PUT',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify({ base, data })
+	});
+	if (res.status === 409) return { conflict: (await res.json()) as RoomState };
+	if (!res.ok) throw new ApiError(`Request failed (${res.status})`);
+	return (await res.json()) as { version: number };
+}

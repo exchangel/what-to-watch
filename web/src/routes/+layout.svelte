@@ -57,7 +57,8 @@
 
 	<footer>
 		<p>
-			Your films never leave this browser. Film data and posters from
+			Your films stay in this browser. If you link another device, they are encrypted here before
+			they are sent to it. Film data and posters from
 			<a href="https://www.themoviedb.org/">TMDB</a>. This product uses the TMDB API but is not
 			endorsed or certified by TMDB.
 		</p>

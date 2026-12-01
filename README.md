@@ -10,10 +10,20 @@ Every film in the catalog gets a vector built from its genres, keywords, plot su
 
 If you name a few films under "More like", the picks follow those films instead of your whole history.
 
+## On a phone
+
+The site can be added to a phone's home screen and opens without a connection once it has loaded.
+
+To have the same films everywhere, choose "Link a device" under My films and scan the QR code with the phone, or type its code there. Linked devices share their films, ratings, trash and "More like" films. Everything is encrypted in the browser with a key made from the code, and the API Worker only keeps the encrypted copy in a Durable Object named after a hash of the code. When two devices both changed the same film, the one syncing wins.
+
+## Film summaries
+
+Opening a film shows one line about it: its TMDB tagline, or the start of its overview when it has none, stopped before anything that sounds like it gives the story away.
+
 ## Layout
 
 - `web/` - the site (SvelteKit, static build)
-- `worker/` - a Cloudflare Worker that matches films on TMDB and reads Letterboxd diary feeds
+- `worker/` - a Cloudflare Worker that matches films on TMDB, reads Letterboxd diary feeds, gives film summaries and keeps the encrypted copy for linked devices
 - `pipeline/` - Python scripts that build the catalog, its ratings and the film vectors
 
 ## Running locally

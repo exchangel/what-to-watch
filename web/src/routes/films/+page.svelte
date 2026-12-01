@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import DeviceSync from '#lib/components/DeviceSync.svelte';
 	import FilmGrid from '#lib/components/FilmGrid.svelte';
 	import FilterBar from '#lib/components/FilterBar.svelte';
 	import Intro from '#lib/components/Intro.svelte';
@@ -80,6 +81,10 @@
 		</div>
 		<a class="button" href={resolve('/import')}>Import a newer export</a>
 	</div>
+
+	<div class="devices">
+		<DeviceSync />
+	</div>
 {/if}
 
 {#if picked}
@@ -137,6 +142,12 @@
 		justify-content: space-between;
 		gap: 16px;
 		margin-top: 40px;
+	}
+
+	.devices {
+		margin-top: 40px;
+		padding-top: 24px;
+		border-top: 2px dotted var(--plum);
 	}
 
 	.account {

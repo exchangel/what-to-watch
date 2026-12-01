@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import DeviceSync from './DeviceSync.svelte';
 	import ImportPanel from './ImportPanel.svelte';
 	import UsernameForm from './UsernameForm.svelte';
 	import { library } from '#lib/library.svelte.js';
@@ -14,7 +15,10 @@
 
 <section class="intro">
 	<h1>What are we watching tonight?</h1>
-	<p>Bring in your Letterboxd history. It stays in this browser and is never uploaded.</p>
+	<p>
+		Bring in your Letterboxd history. It stays in this browser and is only sent anywhere if you link
+		another device, encrypted.
+	</p>
 
 	<h2>Your username</h2>
 	<p>Your latest diary entries come in right away, and new ones show up every time you visit.</p>
@@ -31,6 +35,8 @@
 	<ImportPanel {onImported} />
 	{#if library.myFilms?.length}
 		<p><a class="button" href={resolve('/films')}>Back to my films</a></p>
+	{:else}
+		<div class="devices"><DeviceSync joinOnly /></div>
 	{/if}
 </section>
 
@@ -58,6 +64,10 @@
 		font-family: var(--font-screen);
 		font-size: 20px;
 		color: var(--phosphor);
+	}
+
+	.devices {
+		margin-top: 40px;
 	}
 
 	.status {
