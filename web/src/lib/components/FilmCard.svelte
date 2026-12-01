@@ -7,6 +7,7 @@
 		film,
 		because,
 		becauseLabel = 'Because you liked',
+		onOpen,
 		onPick,
 		onSkip,
 		onNever
@@ -14,6 +15,7 @@
 		film: ListedFilm;
 		because: string[];
 		becauseLabel?: string;
+		onOpen: () => void;
 		onPick: () => void;
 		onSkip: () => void;
 		onNever: () => void;
@@ -21,7 +23,7 @@
 </script>
 
 <article class="card">
-	<button class="poster" onclick={onPick} aria-label="Watch {film.title} tonight">
+	<button class="poster" onclick={onOpen} aria-label="About {film.title}">
 		{#if film.poster}
 			<img src={posterUrl(film.poster, 342)} alt="" width="342" height="513" />
 		{:else}

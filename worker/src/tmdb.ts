@@ -1,4 +1,5 @@
 import type { SearchResult } from './match';
+import { shortSummary } from './summary';
 
 export interface Film {
 	tmdbId: number;
@@ -82,4 +83,18 @@ export async function getFilm(token: string, id: number): Promise<Film | undefin
 		cast: movie.credits.cast.slice(0, 5).map((c) => c.name),
 		poster: movie.poster_path
 	};
+}
+
+/** Undefined when TMDB has no such film, null when it has nothing safe to say about it. */
+export async function getSummary(token: string, id: number): Promise<string | null | undefined> {
+	try {
+		const movie = await tmdb<{ tagline: string | null; overview: string | null }>(
+			`/movie/${id}`,
+			token
+		);
+		return shortSummary(movie.tagline, movie.overview);
+	} catch (err) {
+		if (err instanceof TmdbError && err.message.startsWith('TMDB 404')) return undefined;
+		throw err;
+	}
 }

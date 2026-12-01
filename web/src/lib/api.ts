@@ -41,3 +41,7 @@ export function getDiary(username: string) {
 export function getMovie(tmdbId: number) {
 	return get<Film>(`/movie/${tmdbId}`);
 }
+
+export async function getSummary(tmdbId: number) {
+	return (await get<{ summary: string | null }>(`/summary/${tmdbId}`))?.summary ?? null;
+}

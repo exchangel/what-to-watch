@@ -2,6 +2,7 @@
 	import { posterUrl } from '#lib/api.js';
 	import type { ListedFilm } from '#lib/types.js';
 	import Scores from './Scores.svelte';
+	import Summary from './Summary.svelte';
 
 	let {
 		film,
@@ -37,6 +38,7 @@
 						.join(', ')}
 				</p>
 				{#if film.genres.length}<p class="meta">{film.genres.join(', ')}</p>{/if}
+				<Summary tmdbId={film.tmdbId} />
 				<p class="scores"><Scores {film} /></p>
 				<p class="meta">
 					<a href="https://letterboxd.com/tmdb/{film.tmdbId}/" target="_blank" rel="noopener">

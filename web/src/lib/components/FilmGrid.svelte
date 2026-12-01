@@ -1,9 +1,12 @@
 <script lang="ts">
 	import { posterUrl } from '#lib/api.js';
 	import type { ListedFilm } from '#lib/types.js';
+	import FilmDetail from './FilmDetail.svelte';
 	import Scores from './Scores.svelte';
 
 	let { films }: { films: ListedFilm[] } = $props();
+
+	let open = $state<ListedFilm | null>(null);
 
 	// Rendering thousands of posters at once is slow, so show them in pages.
 	const PAGE = 60;
@@ -17,13 +20,13 @@
 <ul class="grid">
 	{#each films.slice(0, shown) as film (film.tmdbId)}
 		<li>
-			<div class="poster">
+			<button class="poster" onclick={() => (open = film)} aria-label="About {film.title}">
 				{#if film.poster}
 					<img src={posterUrl(film.poster, 185)} alt="" loading="lazy" width="185" height="278" />
 				{:else}
 					<span class="no-poster">{film.title}</span>
 				{/if}
-			</div>
+			</button>
 			<p class="title">{film.title}</p>
 			<p class="meta">
 				{[film.directors[0], film.year, film.runtime && `${film.runtime}\u00a0min`]
@@ -35,6 +38,10 @@
 		</li>
 	{/each}
 </ul>
+
+{#if open}
+	<FilmDetail film={open} onClose={() => (open = null)} />
+{/if}
 
 {#if shown < films.length}
 	<p class="more">
@@ -55,10 +62,18 @@
 	}
 
 	.poster {
+		display: block;
+		width: 100%;
+		padding: 0;
+		cursor: pointer;
 		aspect-ratio: 2 / 3;
 		background: var(--panel);
 		border: 1px solid var(--plum);
 		overflow: hidden;
+	}
+
+	.poster:hover {
+		border-color: var(--plum-light);
 	}
 
 	img {

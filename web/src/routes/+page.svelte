@@ -1,5 +1,6 @@
 <script lang="ts">
 	import FilmCard from '#lib/components/FilmCard.svelte';
+	import FilmDetail from '#lib/components/FilmDetail.svelte';
 	import FilterBar from '#lib/components/FilterBar.svelte';
 	import Intro from '#lib/components/Intro.svelte';
 	import PickReveal from '#lib/components/PickReveal.svelte';
@@ -10,6 +11,7 @@
 	import type { ListedFilm } from '#lib/types.js';
 
 	let picked = $state<ListedFilm | null>(null);
+	let open = $state<ListedFilm | null>(null);
 
 	const genres = $derived(allGenres(library.films));
 	const seedTitles = $derived(library.seeds.flatMap((id) => library.byId.get(id)?.title ?? []));
@@ -72,6 +74,7 @@
 					film={card.film}
 					because={library.seeds.length === 1 ? [] : card.because.map(titleOf).filter(Boolean)}
 					becauseLabel={library.seeds.length ? 'Closest to' : undefined}
+					onOpen={() => (open = card.film)}
 					onPick={() => (picked = card.film)}
 					onSkip={() => tonight.skip(i)}
 					onNever={() => tonight.neverShow(i)}
@@ -86,6 +89,23 @@
 			</button>
 		</div>
 	{/if}
+{/if}
+
+{#if open}
+	{@const film = open}
+	<FilmDetail {film} onClose={() => (open = null)}>
+		{#snippet actions()}
+			<button
+				class="button primary"
+				onclick={() => {
+					open = null;
+					picked = film;
+				}}
+			>
+				This one
+			</button>
+		{/snippet}
+	</FilmDetail>
 {/if}
 
 {#if picked}
