@@ -1,11 +1,16 @@
 import { tmdbIdFromLetterboxd } from './letterboxd';
 import { pickBestMatch } from './match';
+import { isValidPut, ROOM_ID } from './room';
 import { fetchDiary, USERNAME } from './rss';
+import type { SyncRoom } from './sync';
 import { getFilm, getSummary, searchMovies } from './tmdb';
+
+export { SyncRoom } from './sync';
 
 interface Env {
 	TMDB_TOKEN: string;
 	ALLOWED_ORIGINS: string;
+	SYNC: DurableObjectNamespace<SyncRoom>;
 }
 
 const WEEK = 7 * 24 * 60 * 60;
@@ -34,6 +39,30 @@ async function findTmdbId(env: Env, title: string, year?: number, uri?: string) 
 	}
 
 	return uri ? tmdbIdFromLetterboxd(uri) : undefined;
+}
+
+async function room(request: Request, env: Env, id: string): Promise<Response> {
+	if (!ROOM_ID.test(id)) return json({ error: 'invalid room' }, 400);
+	const stub = env.SYNC.get(env.SYNC.idFromName(id));
+
+	if (request.method === 'GET') {
+		const state = await stub.read();
+		return state ? json(state) : json({ error: 'empty room' }, 404);
+	}
+	if (request.method === 'DELETE') {
+		await stub.clear();
+		return json({ ok: true });
+	}
+
+	let body: unknown;
+	try {
+		body = await request.json();
+	} catch {
+		return json({ error: 'invalid body' }, 400);
+	}
+	if (!isValidPut(body)) return json({ error: 'invalid body' }, 400);
+	const result = await stub.write(body.base, body.data);
+	return result.ok ? json({ version: result.version }) : json(result.current, 409);
 }
 
 async function route(url: URL, env: Env): Promise<Response> {
@@ -96,14 +125,26 @@ export default {
 
 		if (request.method === 'OPTIONS') {
 			return new Response(null, {
-				headers: { ...cors, 'Access-Control-Allow-Methods': 'GET' }
+				headers: {
+					...cors,
+					'Access-Control-Allow-Methods': 'GET, PUT, DELETE',
+					'Access-Control-Allow-Headers': 'Content-Type'
+				}
 			});
 		}
-		if (request.method !== 'GET') return json({ error: 'method not allowed' }, 405);
+
+		const url = new URL(request.url);
+		const sync = url.pathname.match(/^\/sync\/([^/]+)$/);
+		if (!sync && request.method !== 'GET') return json({ error: 'method not allowed' }, 405);
+		if (sync && !['GET', 'PUT', 'DELETE'].includes(request.method)) {
+			return json({ error: 'method not allowed' }, 405);
+		}
 
 		let res: Response;
 		try {
-			res = await cached(request, ctx, () => route(new URL(request.url), env));
+			res = sync
+				? await room(request, env, sync[1])
+				: await cached(request, ctx, () => route(url, env));
 		} catch (err) {
 			console.error(err);
 			res = json({ error: 'upstream error' }, 502);
