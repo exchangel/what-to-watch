@@ -94,6 +94,7 @@
 	.seeds {
 		position: relative;
 		max-width: 520px;
+		margin-bottom: 14px;
 	}
 	.search span {
 		display: block;

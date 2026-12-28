@@ -27,14 +27,16 @@
 					{film.title}
 				{/if}
 			</button>
-			<p class="title">{film.title}</p>
-			<p class="meta">
-				{[film.directors[0], film.year, film.runtime && `${film.runtime}\u00a0min`]
-					.filter(Boolean)
-					.join(', ')}
-				{#if film.rating}<span title="Your rating">★{film.rating}</span>{/if}
-			</p>
-			<Scores {film} />
+			<div class="info">
+				<p class="title">{film.title}</p>
+				<p class="meta">
+					{[film.directors[0], film.year, film.runtime && `${film.runtime}\u00a0min`]
+						.filter(Boolean)
+						.join(', ')}
+					{#if film.rating}<span title="Your rating">★{film.rating}</span>{/if}
+				</p>
+				<Scores {film} />
+			</div>
 		</li>
 	{/each}
 </ul>
@@ -55,13 +57,25 @@
 	.grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
-		gap: 20px 14px;
+		gap: 14px;
 		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
+	li {
+		border: var(--border);
+		border-radius: var(--radius);
+		background: var(--surface);
+		overflow: hidden;
+	}
+	.poster {
+		border-width: 0 0 1.5px;
+	}
+	.info {
+		padding: 10px 12px 12px;
+	}
 	.title {
-		margin: 8px 0 2px;
+		margin: 0 0 2px;
 		font: 600 17px/1.15 var(--head);
 	}
 	.more {

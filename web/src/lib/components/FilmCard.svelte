@@ -56,18 +56,23 @@
 	/* on a phone the card lies on its side, three tall posters would fill several screens */
 	.card {
 		display: flex;
-		gap: 14px;
+		border: var(--border);
+		border-radius: var(--radius);
+		background: var(--surface);
+		overflow: hidden;
 	}
 	.card .poster {
 		flex: none;
 		align-self: start;
-		width: 116px;
+		width: 108px;
+		border-width: 0 1.5px 1.5px 0;
 	}
 	.info {
 		display: flex;
 		flex: 1;
 		flex-direction: column;
 		min-width: 0;
+		padding: 12px 14px 14px;
 	}
 	h2 {
 		margin: 0 0 4px;
@@ -76,7 +81,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 8px 12px;
+		gap: 8px 10px;
 		margin-top: auto;
 		padding-top: 12px;
 	}
@@ -86,6 +91,7 @@
 		}
 		.card .poster {
 			width: 100%;
+			border-width: 0 0 1.5px;
 		}
 	}
 </style>

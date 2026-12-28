@@ -1,13 +1,13 @@
-/* the look all my projects share. a project only changes --pastel. */
+/* the look all my projects share. only the colours differ per project. */
 
 :root {
 	--pastel: #f3c3cf;
-	--paper: #e9ece0;
-	--surface: #f7f8f0;
-	--ink: #1e2a22;
-	--ink-soft: #4a584d;
-	--line: #a9b3a2;
-	--accent: #2c6b4a;
+	--paper: #f6e5e8;
+	--surface: #fef4f6;
+	--ink: #312224;
+	--ink-soft: #624e51;
+	--line: #c0a8ac;
+	--accent: #874653;
 	--on-accent: #ffffff;
 	--warn: #a5321a;
 	--needle: #d8431f;
@@ -24,13 +24,13 @@
 @media (prefers-color-scheme: dark) {
 	:root {
 		--pastel: #5a2f3c;
-		--paper: #161c18;
-		--surface: #1e2620;
-		--ink: #e4e9dc;
-		--ink-soft: #a9b5a8;
-		--line: #455147;
-		--accent: #8fd0a8;
-		--on-accent: #122018;
+		--paper: #201819;
+		--surface: #2c2022;
+		--ink: #f2e2e4;
+		--ink-soft: #c0abae;
+		--line: #5a484b;
+		--accent: #f2a7b4;
+		--on-accent: #27181a;
 		--warn: #f0957d;
 		--needle: #f0653f;
 		color-scheme: dark;

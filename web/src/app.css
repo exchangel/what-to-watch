@@ -33,7 +33,7 @@ button.poster {
 	z-index: 50;
 	display: grid;
 	place-items: end stretch;
-	background: rgb(20 28 23 / 0.6);
+	background: rgb(24 20 20 / 0.6);
 	overflow-y: auto;
 }
 .sheet {

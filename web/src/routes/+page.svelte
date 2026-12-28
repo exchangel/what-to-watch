@@ -118,7 +118,7 @@
 	}
 	.cards {
 		display: grid;
-		gap: 20px;
+		gap: 16px;
 	}
 	.more {
 		display: flex;
