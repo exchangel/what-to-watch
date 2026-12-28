@@ -5,6 +5,8 @@
 Too many films on the list, no idea what to watch tonight. This looks at your Letterboxd history
 and picks three films that fit you.
 
+**[Open the site](https://what-to-watch.leventb151.workers.dev/)**
+
 | | |
 | --- | --- |
 | **What it is for** | Stop scrolling and get three films for tonight |
@@ -40,8 +42,8 @@ The film catalog is not in the repo. Without it your own films show up, but ther
 | `worker/`   | a Cloudflare Worker that finds films, reads diaries and links devices        |
 | `pipeline/` | Python that builds the catalog, the ratings and the film descriptions        |
 
-A push to `main` deploys what changed. The catalog is rebuilt once a day and kept on the `data`
-branch. The repo needs the secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and
+A push to `main` deploys what changed. The catalog is rebuilt once a day and kept in the
+GitHub Actions cache. The repo needs the secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and
 `TMDB_TOKEN`; the Worker needs `TMDB_TOKEN` too (`wrangler secret put TMDB_TOKEN`).
 
 ## Where the data comes from
@@ -50,3 +52,7 @@ branch. The repo needs the secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_I
   not endorsed or certified by TMDB.
 - IMDb ratings: the [IMDb datasets](https://developer.imdb.com/non-commercial-datasets/).
 - Letterboxd averages: public film pages. Your diary: your public RSS feed.
+
+## License
+
+[MIT](LICENSE) for the code. The film data belongs to the sources above and is not in this repo.
