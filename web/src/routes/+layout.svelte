@@ -68,6 +68,10 @@
 			are sent. Film data and posters from <a href="https://www.themoviedb.org/">TMDB</a>. This
 			product uses the TMDB API but is not endorsed or certified by TMDB.
 		</p>
+		<p class="made">
+			made by levent berk in dresden · <a href="https://github.com/exchangel/what-to-watch">code</a> ·
+			data: tmdb, imdb, letterboxd
+		</p>
 	</footer>
 </main>
 
@@ -93,5 +97,8 @@
 		padding-top: 14px;
 		border-top: 1px solid var(--line);
 		font-size: 12px;
+	}
+	.made {
+		margin-top: 0;
 	}
 </style>
