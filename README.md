@@ -48,7 +48,3 @@ branch. The repo needs the secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_I
   not endorsed or certified by TMDB.
 - IMDb ratings: the [IMDb datasets](https://developer.imdb.com/non-commercial-datasets/).
 - Letterboxd averages: public film pages. Your diary: your public RSS feed.
-
-## License
-
-MIT, see `LICENSE`.
