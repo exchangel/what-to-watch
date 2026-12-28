@@ -14,7 +14,7 @@ interface Env {
 }
 
 const WEEK = 7 * 24 * 60 * 60;
-// Short enough that a newly logged film shows up within a minute.
+// short enough that a newly logged film shows up within a minute.
 const RSS_CACHE = 60;
 
 function json(body: unknown, status = 200, maxAge = 0): Response {
@@ -32,7 +32,7 @@ async function findTmdbId(env: Env, title: string, year?: number, uri?: string) 
 	const match = pickBestMatch(exact, title, year);
 	if (match) return match.id;
 
-	// The year filter on TMDB is strict, so try again without it and let pickBestMatch allow +-1.
+	// the year filter on TMDB is strict, so try again without it and let pickBestMatch allow +-1.
 	if (year) {
 		const loose = pickBestMatch(await searchMovies(env.TMDB_TOKEN, title), title, year);
 		if (loose) return loose.id;

@@ -20,8 +20,7 @@
 
 <svelte:window onkeydown={onKeydown} />
 
-<!-- The room goes dark and only the picked poster is lit. -->
-<div class="dim" role="dialog" aria-modal="true" aria-labelledby="pick-title">
+<div class="reveal" role="dialog" aria-modal="true" aria-labelledby="pick-title">
 	{#key film.tmdbId}
 		<div class="pick">
 			<div class="poster">
@@ -30,7 +29,7 @@
 				{/if}
 			</div>
 			<div class="info">
-				<p class="tonight">Tonight</p>
+				<p>tonight</p>
 				<h2 id="pick-title">{film.title}</h2>
 				<p class="meta">
 					{[film.directors.join(' & '), film.year, film.runtime && `${film.runtime}\u00a0min`]
@@ -39,7 +38,7 @@
 				</p>
 				{#if film.genres.length}<p class="meta">{film.genres.join(', ')}</p>{/if}
 				<Summary tmdbId={film.tmdbId} />
-				<p class="scores"><Scores {film} /></p>
+				<Scores {film} />
 				<p class="meta">
 					<a href="https://letterboxd.com/tmdb/{film.tmdbId}/" target="_blank" rel="noopener">
 						Open on Letterboxd
@@ -47,9 +46,9 @@
 				</p>
 				<div class="actions">
 					{#if onAnother}
-						<button class="button primary" onclick={onAnother}>Pick another</button>
+						<button class="btn" onclick={onAnother}>Pick another</button>
 					{/if}
-					<button class="button" bind:this={closeButton} onclick={onClose}>Close</button>
+					<button class="btn ghost small" bind:this={closeButton} onclick={onClose}>Close</button>
 				</div>
 			</div>
 		</div>
@@ -57,95 +56,40 @@
 </div>
 
 <style>
-	.dim {
+	.reveal {
 		position: fixed;
 		inset: 0;
 		z-index: 50;
 		display: grid;
 		place-items: center;
-		padding: 16px;
+		padding: 20px;
+		background: var(--pastel);
 		overflow-y: auto;
-		background: rgb(8 3 8 / 0.95);
-		animation: lights-down 0.5s ease-out;
 	}
-
 	.pick {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: center;
-		gap: 28px;
+		gap: 24px;
 		width: min(760px, 100%);
 	}
-
-	.poster {
-		width: min(260px, 60vw);
-		aspect-ratio: 2 / 3;
-		background: var(--panel);
-		box-shadow:
-			0 0 0 2px var(--plum-light),
-			0 0 40px 6px rgb(154 70 134 / 0.6);
-		animation: flicker-on 0.45s steps(1);
+	.pick .poster {
+		width: min(260px, 56vw);
+		background: var(--surface);
 	}
-
-	img {
-		display: block;
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-	}
-
 	.info {
 		flex: 1 1 260px;
 		max-width: 380px;
 	}
-
-	.tonight {
-		margin: 0 0 4px;
-		color: var(--amber);
-		font-family: var(--font-screen);
-		font-size: 24px;
-	}
-
 	h2 {
-		font-size: clamp(40px, 7vw, 60px);
-		margin-bottom: 10px;
+		margin: 0 0 10px;
+		font-size: clamp(36px, 7vw, 54px);
+		line-height: 1;
 	}
-
-	.meta {
-		margin: 0 0 4px;
-		color: var(--dim);
-	}
-
-	.scores {
-		margin: 10px 0;
-	}
-
 	.actions {
 		display: flex;
-		gap: 10px;
-		margin-top: 20px;
-	}
-
-	@keyframes lights-down {
-		from {
-			opacity: 0;
-		}
-	}
-
-	/* A quick stutter like an old tube warming up. */
-	@keyframes flicker-on {
-		0% {
-			opacity: 0;
-		}
-		20% {
-			opacity: 0.8;
-		}
-		35% {
-			opacity: 0.2;
-		}
-		55% {
-			opacity: 1;
-		}
+		gap: 8px;
+		margin-top: 18px;
 	}
 </style>

@@ -11,11 +11,11 @@ export function mergeDiaryEntry(entry: DiaryEntry, existing?: UserFilm): UserFil
 		tmdbId: entry.tmdbId,
 		watched: true,
 		watchedDate: newer ? entry.watchedDate : (existing?.watchedDate ?? null),
-		// The latest diary rating wins, but an unrated rewatch shouldn't wipe an older rating.
+		// the latest diary rating wins, but an unrated rewatch shouldn't wipe an older rating.
 		rating: (newer ? entry.rating : null) ?? existing?.rating ?? null,
 		liked: entry.liked || Boolean(existing?.liked),
 		rewatch: entry.rewatch || Boolean(existing?.rewatch),
-		// Logging a film on Letterboxd takes it off the watchlist.
+		// logging a film on letterboxd takes it off the watchlist.
 		inWatchlist: false,
 		watchlistAdded: existing?.watchlistAdded ?? null,
 		source: existing?.source ?? 'rss'

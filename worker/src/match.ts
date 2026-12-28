@@ -20,7 +20,7 @@ function releaseYear(result: SearchResult): number | undefined {
 	return year || undefined;
 }
 
-// Letterboxd and TMDB sometimes disagree on the year by one (festival vs. cinema release),
+// letterboxd and TMDB sometimes disagree on the year by one (festival vs. cinema release),
 // so a year off by one still counts.
 export function pickBestMatch(
 	results: SearchResult[],
@@ -42,7 +42,7 @@ export function pickBestMatch(
 	return (
 		close.find((r) => sameTitle(r) && yearGap(r) === 0) ??
 		close.find(sameTitle) ??
-		// Titles often differ slightly (subtitles, translations). One result in the right year is safe enough.
+		// titles often differ slightly (subtitles, translations). one result in the right year is safe enough.
 		(close.length === 1 ? close[0] : undefined)
 	);
 }

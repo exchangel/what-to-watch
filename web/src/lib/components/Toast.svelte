@@ -14,22 +14,23 @@
 
 <div class="toast" role="status">
 	<span>{message}</span>
-	<button class="button" onclick={onUndo}>Undo</button>
+	<button class="btn ghost small" onclick={onUndo}>Undo</button>
 </div>
 
 <style>
 	.toast {
 		position: fixed;
-		left: 50%;
-		bottom: 20px;
-		transform: translateX(-50%);
+		inset: auto 12px calc(var(--menu) + 16px + env(safe-area-inset-bottom));
 		z-index: 60;
 		display: flex;
 		align-items: center;
+		justify-content: space-between;
 		gap: 14px;
-		padding: 8px 10px 8px 14px;
-		background: var(--panel);
-		border: 2px outset var(--plum-light);
-		box-shadow: 4px 4px 0 var(--night);
+		width: fit-content;
+		margin: 0 auto;
+		padding: 8px 8px 8px 14px;
+		border: var(--border);
+		border-radius: var(--radius);
+		background: var(--surface);
 	}
 </style>

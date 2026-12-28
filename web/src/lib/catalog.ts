@@ -9,7 +9,7 @@ const NO_RATINGS: Ratings = {
 	lbSlug: null
 };
 
-// The catalog is built daily and shipped next to the site. Locally it usually isn't there.
+// the catalog is built daily and shipped next to the site. locally it usually isn't there.
 export async function loadCatalog(): Promise<CatalogFilm[]> {
 	try {
 		const res = await fetch('/catalog.json');
@@ -19,7 +19,7 @@ export async function loadCatalog(): Promise<CatalogFilm[]> {
 	}
 }
 
-/** Null when the site was deployed without vectors, as in local development. */
+/** null when the site was deployed without vectors, as in local development. */
 export async function loadVectors(catalog: CatalogFilm[]): Promise<Vectors | null> {
 	try {
 		const res = await fetch('/vectors.bin');

@@ -5,7 +5,7 @@
 	import Intro from '#lib/components/Intro.svelte';
 	import PickReveal from '#lib/components/PickReveal.svelte';
 	import SeedPicker from '#lib/components/SeedPicker.svelte';
-	import { allGenres, isDefault } from '#lib/filters.js';
+	import { allGenres } from '#lib/filters.js';
 	import { library } from '#lib/library.svelte.js';
 	import { tonight } from '#lib/tonight.svelte.js';
 	import type { ListedFilm } from '#lib/types.js';
@@ -28,7 +28,7 @@
 </svelte:head>
 
 {#if library.myFilms === null}
-	<p class="loading">Loading...</p>
+	<p class="muted">Loading…</p>
 {:else if library.myFilms.length === 0}
 	<Intro />
 {:else}
@@ -42,31 +42,26 @@
 
 	<SeedPicker />
 
-	<details class="filters" open={!isDefault(library.filters)}>
-		<summary>Filters{isDefault(library.filters) ? '' : ' (on)'}</summary>
-		<FilterBar
-			bind:filters={library.filters}
-			{genres}
-			hasCatalog={library.catalog.length > 0}
-			showLists={false}
-			onReset={() => library.resetFilters()}
-		/>
-	</details>
+	<FilterBar
+		bind:filters={library.filters}
+		{genres}
+		hasCatalog={library.catalog.length > 0}
+		showLists={false}
+		onReset={() => library.resetFilters()}
+	/>
 
 	{#if !library.vectorsLoaded}
-		<p class="loading">Tuning in...</p>
+		<p class="muted">Finding films…</p>
 	{:else if !library.vectors}
-		<p class="empty">
-			Picks aren't available yet: the film catalog on this site is still being built. Your lists
-			work in the meantime.
+		<p class="muted">
+			The film catalog is still being built, so there are no picks yet. Your lists already work.
 		</p>
 	{:else if !library.seeds.length && !tonight.taste?.liked.length}
-		<p class="empty">
-			There isn't enough in your history to go on yet. Rate or like a few films on Letterboxd, or
-			type a film you like above.
+		<p class="muted">
+			Rate or like a few films on Letterboxd first, or type a film you like above.
 		</p>
 	{:else if !tonight.cards.length}
-		<p class="empty">No films left that match these filters. Loosen one of them or reset them.</p>
+		<p class="muted">No film matches these filters.</p>
 	{:else}
 		<div class="cards">
 			{#each tonight.cards as card, i (card.film.tmdbId)}
@@ -83,8 +78,12 @@
 		</div>
 
 		<div class="more">
-			<button class="button" onclick={() => tonight.shuffle()}>Shuffle</button>
-			<button class="button" disabled={!tonight.history.length} onclick={() => tonight.previous()}>
+			<button class="btn ghost small" onclick={() => tonight.shuffle()}>Shuffle</button>
+			<button
+				class="btn ghost small"
+				disabled={!tonight.history.length}
+				onclick={() => tonight.previous()}
+			>
 				Previous
 			</button>
 		</div>
@@ -96,10 +95,11 @@
 	<FilmDetail {film} onClose={() => (open = null)}>
 		{#snippet actions()}
 			<button
-				class="button primary"
+				class="btn"
 				onclick={() => {
-					open = null;
+					// in this order: film empties as soon as open does
 					picked = film;
+					open = null;
 				}}
 			>
 				This one
@@ -114,48 +114,21 @@
 
 <style>
 	h1 {
-		font-size: clamp(36px, 6vw, 52px);
-		margin-bottom: 14px;
+		margin-bottom: 16px;
 	}
-
-	.loading {
-		font-family: var(--font-screen);
-		font-size: 26px;
-		color: var(--dim);
-	}
-
-	.empty {
-		color: var(--dim);
-		max-width: 60ch;
-	}
-
-	.filters {
-		margin-bottom: 24px;
-	}
-
-	.filters summary {
-		cursor: pointer;
-		color: var(--dim);
-		font-size: 12px;
-		margin-bottom: 8px;
-	}
-
 	.cards {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 32px 28px;
+		gap: 20px;
 	}
-
 	.more {
 		display: flex;
 		justify-content: center;
-		gap: 10px;
-		margin-top: 32px;
+		gap: 8px;
+		margin-top: 28px;
 	}
-
-	@media (max-width: 760px) {
+	@media (min-width: 760px) {
 		.cards {
-			grid-template-columns: minmax(0, 1fr);
+			grid-template-columns: repeat(3, minmax(0, 1fr));
 			gap: 24px;
 		}
 	}

@@ -28,11 +28,11 @@ function tag(item: string, name: string): string | null {
 	return match ? decode(match[1]).trim() : null;
 }
 
-// Workers have no DOMParser, and the feed is simple enough to read with a few regexes.
+// workers have no DOMParser, and the feed is simple enough to read with a few regexes.
 export function parseDiaryFeed(xml: string): DiaryEntry[] {
 	const items = xml.match(/<item>[\s\S]*?<\/item>/g) ?? [];
 	return items.flatMap((item) => {
-		// List and review items have no film id.
+		// list and review items have no film id.
 		const tmdbId = Number(tag(item, 'tmdb:movieId'));
 		if (!tmdbId) return [];
 		return [

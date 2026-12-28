@@ -14,10 +14,10 @@ import { listTrash, putBackInTrash, restoreFromTrash, addToTrash, type TrashEntr
 import type { CatalogFilm, MyFilm } from './types';
 
 const RESYNC_AFTER_MS = 60_000;
-// Waits for a moment after a change, so a burst of changes is sent once.
+// waits for a moment after a change, so a burst of changes is sent once.
 const SEND_AFTER_MS = 2_000;
 
-// Everything the pages share. Lives for the whole visit, so moving between pages is instant.
+// everything the pages share. lives for the whole visit, so moving between pages is instant.
 class Library {
 	myFilms = $state.raw<MyFilm[] | null>(null);
 	catalog = $state.raw<CatalogFilm[]>([]);
@@ -30,11 +30,11 @@ class Library {
 	username = $state<string | null>(null);
 	unmatched = $state.raw<ExportEntry[]>([]);
 	syncStatus = $state('');
-	// Linking devices: the shared code, and how the last sync with the other devices went.
+	// linking devices: the shared code, and how the last sync with the other devices went.
 	syncCode = $state<string | null>(null);
 	deviceStatus = $state('');
 	deviceSyncing = $state(false);
-	// True once saved settings are read back, so saving them can't overwrite them with defaults.
+	// true once saved settings are read back, so saving them can't overwrite them with defaults.
 	settingsLoaded = $state(false);
 
 	films = $derived(this.myFilms ? combine(this.myFilms, this.catalog) : []);
@@ -54,7 +54,7 @@ class Library {
 	}
 
 	async #load() {
-		// The catalog is a few megabytes, so show my films first and add it when it arrives.
+		// the catalog is a few megabytes, so show my films first and add it when it arrives.
 		this.#catalogReady = loadCatalog().then((catalog) => {
 			this.catalog = catalog;
 			this.catalogLoaded = true;
@@ -68,9 +68,9 @@ class Library {
 		this.trash = await listTrash();
 		this.settingsLoaded = true;
 
-		// Opened from the link another device shows, which carries the code after the #.
+		// opened from the link another device shows, which carries the code after the #.
 		const linked = location.hash.match(/^#sync=([0-9A-Za-z-]+)$/)?.[1];
-		// An empty URL keeps the page and drops the #, so the code doesn't linger in the address bar.
+		// an empty URL keeps the page and drops the #, so the code doesn't linger in the address bar.
 		if (linked) void replaceState('', {});
 
 		await this.#catalogReady;
@@ -86,14 +86,14 @@ class Library {
 		this.changed();
 	}
 
-	/** Something linked devices share changed here, so send it to them soon. */
+	/** something linked devices share changed here, so send it to them soon. */
 	changed() {
 		if (!this.syncCode) return;
 		clearTimeout(this.#sendTimer);
 		this.#sendTimer = setTimeout(() => void this.syncDevices(), SEND_AFTER_MS);
 	}
 
-	// After another device sent something. Doesn't call changed(), that would only echo it back.
+	// after another device sent something. doesn't call changed(), that would only echo it back.
 	async #reload() {
 		this.myFilms = await listMyFilms();
 		this.trash = await listTrash();
@@ -101,7 +101,7 @@ class Library {
 		this.username = (await getSetting<string>('username')) ?? null;
 	}
 
-	/** One at a time, so two syncs never merge against the same starting point. */
+	/** one at a time, so two syncs never merge against the same starting point. */
 	syncDevices(join = false): Promise<boolean> {
 		const run = this.#deviceQueue.then(() => this.#syncDevices(join));
 		this.#deviceQueue = run.catch(() => undefined);
@@ -134,7 +134,7 @@ class Library {
 		}
 	}
 
-	/** Starts sharing this device's films under a new code. */
+	/** starts sharing this device's films under a new code. */
 	async linkDevices() {
 		this.syncCode = newCode();
 		await setSetting('syncCode', this.syncCode);
@@ -142,7 +142,7 @@ class Library {
 		await this.syncDevices();
 	}
 
-	/** Joins devices that already share a code. False if the code is wrong or unknown. */
+	/** joins devices that already share a code. false if the code is wrong or unknown. */
 	async joinDevices(input: string): Promise<boolean> {
 		const code = normalizeCode(input);
 		if (!code) {
@@ -160,7 +160,7 @@ class Library {
 		return false;
 	}
 
-	/** This device stops syncing. The others keep going, and nothing is removed anywhere. */
+	/** this device stops syncing. the others keep going, and nothing is removed anywhere. */
 	async unlinkDevices() {
 		clearTimeout(this.#sendTimer);
 		await this.#deviceQueue;

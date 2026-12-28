@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { isDefault, type Filters } from '#lib/filters.js';
 
 	let {
@@ -44,7 +45,7 @@
 		}
 	] as const;
 
-	// Clicking a genre cycles it: any -> must have -> must not have -> any.
+	// clicking a genre cycles it: any -> must have -> must not have -> any.
 	function cycleGenre(genre: string) {
 		const { includeGenres: inc, excludeGenres: exc } = filters;
 		if (inc.includes(genre)) {
@@ -63,213 +64,163 @@
 		return 'any';
 	}
 
+	// starts open when something is set, after that it stays the way i left it
+	let open = $state(!isDefault(untrack(() => filters)));
+
 	const numberOrNull = (value: string) => (value ? Number(value) : null);
 </script>
 
 <section class="filters" aria-label="Filters">
-	<div class="row">
-		{#if showLists}
-			<div class="tabs" role="radiogroup" aria-label="Which films">
-				{#each lists as list (list.value)}
-					<button
-						role="radio"
-						aria-checked={filters.list === list.value}
-						class:active={filters.list === list.value}
-						onclick={() => (filters.list = list.value)}
-					>
-						{list.label}
-					</button>
-				{/each}
-			</div>
-		{/if}
-
-		<label>
-			From
-			<input
-				type="number"
-				inputmode="numeric"
-				placeholder="1900"
-				value={filters.yearFrom ?? ''}
-				onchange={(e) => (filters.yearFrom = numberOrNull(e.currentTarget.value))}
-			/>
-		</label>
-		<label>
-			to
-			<input
-				type="number"
-				inputmode="numeric"
-				placeholder={String(new Date().getFullYear())}
-				value={filters.yearTo ?? ''}
-				onchange={(e) => (filters.yearTo = numberOrNull(e.currentTarget.value))}
-			/>
-		</label>
-		<label>
-			Max length
-			<select
-				value={filters.maxRuntime ?? ''}
-				onchange={(e) => (filters.maxRuntime = numberOrNull(e.currentTarget.value))}
-			>
-				<option value="">Any</option>
-				<option value="90">90 min</option>
-				<option value="100">100 min</option>
-				<option value="120">2 hours</option>
-				<option value="150">2.5 hours</option>
-			</select>
-		</label>
-
-		{#if !isDefault(filters)}
-			<button class="link" onclick={onReset}>Reset filters</button>
-		{/if}
-	</div>
-
-	<div class="row scores">
-		{#each scoreFilters as score (score.key)}
-			<label>
-				{score.label}
-				<select
-					value={filters[score.key] ?? ''}
-					onchange={(e) => (filters[score.key] = numberOrNull(e.currentTarget.value))}
-				>
-					<option value="">Any</option>
-					{#each score.options as [value, label] (value)}
-						<option {value}>{label}</option>
-					{/each}
-				</select>
-			</label>
-		{/each}
-		<label class="check">
-			<input type="checkbox" bind:checked={filters.keepUnrated} />
-			Keep films with no score yet
-		</label>
-	</div>
-
-	{#if genres.length}
-		<div class="genres">
-			<span class="hint">Genres (click to include, again to exclude):</span>
-			{#each genres as genre (genre)}
-				{@const state = genreState(genre)}
+	{#if showLists}
+		<div class="seg" role="radiogroup" aria-label="Which films">
+			{#each lists as list (list.value)}
 				<button
-					class="genre {state}"
-					aria-label="{genre}: {state === 'in'
-						? 'included'
-						: state === 'out'
-							? 'excluded'
-							: 'not filtered'}"
-					onclick={() => cycleGenre(genre)}
+					role="radio"
+					aria-checked={filters.list === list.value}
+					onclick={() => (filters.list = list.value)}
 				>
-					{#if state === 'in'}+{:else if state === 'out'}-{/if}{genre}
+					{list.label}
 				</button>
 			{/each}
 		</div>
 	{/if}
+
+	<details bind:open>
+		<summary>Filters{isDefault(filters) ? '' : ' (on)'}</summary>
+		<div class="fields">
+			<label>
+				From year
+				<input
+					type="number"
+					inputmode="numeric"
+					placeholder="1900"
+					value={filters.yearFrom ?? ''}
+					onchange={(e) => (filters.yearFrom = numberOrNull(e.currentTarget.value))}
+				/>
+			</label>
+			<label>
+				To year
+				<input
+					type="number"
+					inputmode="numeric"
+					placeholder={String(new Date().getFullYear())}
+					value={filters.yearTo ?? ''}
+					onchange={(e) => (filters.yearTo = numberOrNull(e.currentTarget.value))}
+				/>
+			</label>
+			<label>
+				Max length
+				<select
+					value={filters.maxRuntime ?? ''}
+					onchange={(e) => (filters.maxRuntime = numberOrNull(e.currentTarget.value))}
+				>
+					<option value="">Any</option>
+					<option value="90">90 min</option>
+					<option value="100">100 min</option>
+					<option value="120">2 hours</option>
+					<option value="150">2.5 hours</option>
+				</select>
+			</label>
+		</div>
+
+		<div class="fields">
+			{#each scoreFilters as score (score.key)}
+				<label>
+					{score.label}
+					<select
+						value={filters[score.key] ?? ''}
+						onchange={(e) => (filters[score.key] = numberOrNull(e.currentTarget.value))}
+					>
+						<option value="">Any</option>
+						{#each score.options as [value, label] (value)}
+							<option {value}>{label}</option>
+						{/each}
+					</select>
+				</label>
+			{/each}
+			<label class="check">
+				<input type="checkbox" bind:checked={filters.keepUnrated} />
+				Keep films with no score yet
+			</label>
+		</div>
+
+		{#if genres.length}
+			<div class="genres">
+				<span class="hint">Genres: tap once to include, twice to exclude</span>
+				{#each genres as genre (genre)}
+					{@const state = genreState(genre)}
+					<button
+						class="genre {state}"
+						aria-label="{genre}: {state === 'in'
+							? 'included'
+							: state === 'out'
+								? 'excluded'
+								: 'not filtered'}"
+						onclick={() => cycleGenre(genre)}
+					>
+						{#if state === 'in'}+{:else if state === 'out'}-{/if}{genre}
+					</button>
+				{/each}
+			</div>
+		{/if}
+		{#if !isDefault(filters)}
+			<button class="link" onclick={onReset}>Reset filters</button>
+		{/if}
+	</details>
 </section>
 
 <style>
 	.filters {
-		background: var(--panel);
-		border: 2px solid var(--plum);
-		padding: 12px 14px;
 		margin-bottom: 24px;
 	}
-
-	.row {
+	.seg {
+		margin-bottom: 8px;
+	}
+	.fields {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: center;
-		gap: 10px 18px;
+		align-items: end;
+		gap: 10px 14px;
+		margin-bottom: 12px;
 	}
-
 	label {
-		color: var(--dim);
 		font-size: 12px;
 	}
-
-	input,
-	select {
-		font: 13px var(--font-body);
-		color: var(--text);
-		background: var(--night);
-		border: 2px inset var(--plum-light);
-		padding: 2px 4px;
-		margin-left: 4px;
+	label input[type='number'],
+	label select {
+		display: block;
+		width: 7.5em;
 	}
-
-	input {
-		width: 5.5em;
-	}
-
-	.tabs {
+	.check {
 		display: flex;
+		align-items: center;
+		gap: 8px;
+		min-height: 48px;
 	}
-
-	.tabs button {
-		font: 13px var(--font-body);
-		color: var(--dim);
-		background: var(--night);
-		border: 2px outset var(--plum);
-		padding: 3px 10px;
-		cursor: pointer;
-	}
-
-	.tabs button.active {
-		color: var(--night);
-		background: var(--phosphor);
-		border-style: inset;
-	}
-
-	.link {
-		font: 12px var(--font-body);
-		color: var(--phosphor);
-		background: none;
-		border: none;
-		text-decoration: underline;
-		cursor: pointer;
-		margin-left: auto;
-	}
-
-	.scores {
-		margin-top: 10px;
-	}
-
-	.check input {
-		width: auto;
-		margin: 0 4px 0 0;
-		vertical-align: middle;
-	}
-
 	.genres {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 6px;
-		margin-top: 12px;
-		padding-top: 10px;
-		border-top: 1px dotted var(--plum);
 	}
-
 	.hint {
 		width: 100%;
-		color: var(--dim);
-		font-size: 11px;
+		font-size: 12px;
 	}
-
 	.genre {
-		font: 12px var(--font-body);
-		color: var(--dim);
+		min-height: 44px;
+		padding: 6px 12px;
+		border: 1px solid var(--ink);
+		border-radius: 99px;
 		background: none;
-		border: 1px solid var(--plum);
-		padding: 1px 7px;
+		color: inherit;
+		font: 400 13px/1.3 var(--text);
 		cursor: pointer;
 	}
-
 	.genre.in {
-		color: var(--night);
-		background: var(--phosphor);
-		border-color: var(--phosphor);
+		background: var(--pastel);
 	}
-
 	.genre.out {
-		color: var(--dim);
-		text-decoration: line-through;
 		border-style: dashed;
+		text-decoration: line-through;
 	}
 </style>

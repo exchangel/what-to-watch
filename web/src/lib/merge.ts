@@ -1,5 +1,5 @@
-// Three-way merge of what two devices have, against what they last agreed on. Whatever one
-// side changed since then wins. If both changed the same thing, this device wins, since it's
+// three-way merge of what two devices have, against what they last agreed on. whatever one
+// side changed since then wins. if both changed the same thing, this device wins, since it's
 // the one in someone's hand right now.
 
 export type Sections = Record<string, Record<string, unknown>>;

@@ -15,7 +15,7 @@
 
 	const seedFilms = $derived(library.seeds.flatMap((id) => library.byId.get(id) ?? []));
 
-	// Only films with a vector can be seeds, which is every film in the catalog.
+	// only films with a vector can be seeds, which is every film in the catalog.
 	const matches = $derived.by(() => {
 		const q = simplify(query.trim());
 		const v = library.vectors;
@@ -75,14 +75,14 @@
 			{/each}
 		</ul>
 	{:else if query.trim().length >= 2}
-		<p class="hint">No film with that title in the catalog.</p>
+		<p class="muted">No film with that title in the catalog.</p>
 	{/if}
 
 	{#if seedFilms.length}
 		<div class="chips">
 			{#each seedFilms as film (film.tmdbId)}
 				<button class="chip" onclick={() => remove(film)} aria-label="Remove {film.title}">
-					{film.title} <span aria-hidden="true">x</span>
+					{film.title} <span aria-hidden="true">×</span>
 				</button>
 			{/each}
 			<button class="link" onclick={clear}>Use my whole history instead</button>
@@ -93,94 +93,57 @@
 <style>
 	.seeds {
 		position: relative;
-		margin-bottom: 14px;
+		max-width: 520px;
 	}
-
-	.search {
-		display: flex;
-		align-items: baseline;
-		gap: 10px;
-	}
-
 	.search span {
-		font-family: var(--font-screen);
-		font-size: 26px;
-		color: var(--phosphor);
-		white-space: nowrap;
+		display: block;
+		margin-bottom: 6px;
 	}
-
-	input {
-		flex: 0 1 22em;
-		min-width: 0;
-		font: 14px var(--font-body);
-		color: var(--text);
-		background: var(--night);
-		border: 2px inset var(--plum-light);
-		padding: 4px 8px;
-	}
-
 	.matches {
 		position: absolute;
-		z-index: 20;
-		left: 0;
-		top: 100%;
-		width: min(30em, 100%);
+		inset: 100% 0 auto;
+		z-index: 10;
+		margin: 4px 0 0;
+		padding: 0;
+		border: var(--border);
+		border-radius: var(--radius);
+		background: var(--surface);
 		list-style: none;
-		margin: 2px 0 0;
-		padding: 2px;
-		background: var(--panel);
-		border: 2px outset var(--plum-light);
-		box-shadow: 4px 4px 0 var(--night);
+		overflow: hidden;
 	}
-
 	.matches button {
-		display: block;
 		width: 100%;
-		text-align: left;
-		font: 13px var(--font-body);
-		color: var(--text);
+		min-height: 44px;
+		padding: 8px 12px;
+		border: 0;
 		background: none;
-		border: none;
-		padding: 4px 8px;
+		color: inherit;
+		font: inherit;
+		text-align: left;
 		cursor: pointer;
 	}
-
+	.matches li + li {
+		border-top: 1px solid var(--line);
+	}
 	.matches button:hover,
 	.matches button:focus-visible {
-		color: var(--night);
-		background: var(--phosphor);
-		outline: none;
+		background: var(--pastel);
 	}
-
-	.hint {
-		margin: 6px 0 0;
-		font-size: 12px;
-		color: var(--dim);
-	}
-
 	.chips {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 6px 8px;
+		gap: 6px 12px;
 		margin-top: 10px;
 	}
-
 	.chip {
-		font: 12px var(--font-body);
-		color: var(--night);
-		background: var(--phosphor);
-		border: 2px outset var(--phosphor);
-		padding: 1px 8px;
-		cursor: pointer;
-	}
-
-	.link {
-		font: 12px var(--font-body);
-		color: var(--dim);
-		background: none;
-		border: none;
-		text-decoration: underline;
+		min-height: 44px;
+		padding: 6px 14px;
+		border: var(--border);
+		border-radius: 99px;
+		background: var(--pastel);
+		color: inherit;
+		font: 500 13px/1.3 var(--text);
 		cursor: pointer;
 	}
 </style>

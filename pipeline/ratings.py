@@ -27,7 +27,7 @@ def parse_letterboxd_page(html: str) -> dict | None:
     match = LD_JSON.search(html)
     if not match:
         return None
-    # The JSON is wrapped in /* <![CDATA[ */ comments.
+    # the JSON is wrapped in /* <![CDATA[ */ comments.
     body = re.sub(r"/\*.*?\*/", "", match.group(1))
     rating = json.loads(body).get("aggregateRating")
     if not rating:

@@ -24,7 +24,7 @@ from tmdb import Tmdb
 CATALOG_SIZE = 20_000
 MIN_VOTES = 100
 FILM_REFRESHES_PER_RUN = 1500
-# Three readers, each waiting a second between pages: about two pages a second.
+# three readers, each waiting a second between pages: about two pages a second.
 LETTERBOXD_WORKERS = 3
 LETTERBOXD_DELAY = 1.0
 LETTERBOXD_MINUTES = 60

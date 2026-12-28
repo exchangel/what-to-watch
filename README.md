@@ -1,70 +1,54 @@
-# What to Watch
+![what to watch](docs/cover.png)
 
-A small site that looks at your Letterboxd history and suggests what to watch tonight.
+# what to watch
 
-Your data stays in your browser. There are no accounts. The server side only builds a shared film catalog and proxies a couple of APIs that can't be called from the browser directly.
+Too many films on the list, no idea what to watch tonight. This looks at your Letterboxd history
+and picks three films that fit you.
 
-## How picks work
+Your data stays in your browser. There are no accounts.
 
-Every film in the catalog gets a vector built from its genres, keywords, plot summary and director, so films that are alike end up close together. The site compares those with the films you rated well (measured against your own average rating), pushes away from ones you rated low or threw in the trash, adds a bit for good IMDb and Letterboxd scores and for films on your watchlist, and then picks three that aren't too much alike.
+## How it picks
 
-If you name a few films under "More like", the picks follow those films instead of your whole history.
+Every film is described by its genres, keywords, plot and director. The site looks for films close
+to the ones you rated well, stays away from the ones you rated low or threw in the trash, and adds
+a little for good ratings and for films on your watchlist. The three picks are kept different from
+each other.
 
-## On a phone
+You can also name up to five films under "More like" and get picks close to those.
 
-The site can be added to a phone's home screen and opens without a connection once it has loaded.
+It can be added to a phone's home screen and works offline. To use the same films on two devices,
+link them with a QR code. What they share is encrypted in the browser first.
 
-To have the same films everywhere, choose "Link a device" under My films and scan the QR code with the phone, or type its code there. Linked devices share their films, ratings, trash and "More like" films. Everything is encrypted in the browser with a key made from the code, and the API Worker only keeps the encrypted copy in a Durable Object named after a hash of the code. When two devices both changed the same film, the one syncing wins.
-
-## Film summaries
-
-Opening a film shows one line about it: its TMDB tagline, or the start of its overview when it has none, stopped before anything that sounds like it gives the story away.
-
-## Layout
-
-- `web/` - the site (SvelteKit, static build)
-- `worker/` - a Cloudflare Worker that matches films on TMDB, reads Letterboxd diary feeds, gives film summaries and keeps the encrypted copy for linked devices
-- `pipeline/` - Python scripts that build the catalog, its ratings and the film vectors
-
-## Running locally
+## Run it
 
 ```sh
 cd web
 npm install
 npm run dev
-```
-
-Other useful commands, all from `web/`:
-
-```sh
-npm run check   # type check
-npm run lint
 npm test
-npm run build   # static output goes to web/build
 ```
 
-The catalog isn't in the repo, so locally the site runs without it: your own films work, picks and the "Not seen yet" list don't.
+The film catalog is not in the repo. Without it your own films show up, but there are no picks.
 
-For the pipeline:
+## Where things are
 
-```sh
-cd pipeline
-python -m venv .venv
-.venv/bin/pip install -r requirements-dev.txt
-ruff check
-pytest
-```
+| Folder      | What is in it                                                                |
+| ----------- | ---------------------------------------------------------------------------- |
+| `web/`      | the site, SvelteKit                                                          |
+| `worker/`   | a Cloudflare Worker that finds films, reads diaries and links devices        |
+| `pipeline/` | Python that builds the catalog, the ratings and the film descriptions        |
 
-## Deploying
+A push to `main` deploys what changed. The catalog is rebuilt once a day and kept on the `data`
+branch. The repo needs the secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and
+`TMDB_TOKEN`; the Worker needs `TMDB_TOKEN` too (`wrangler secret put TMDB_TOKEN`).
 
-- Every push to `main` that touches `web/` builds the site and deploys it to Cloudflare as a static-assets Worker (`web/wrangler.jsonc`, `.github/workflows/deploy.yml`).
-- Pushes that touch `worker/` deploy the API Worker (`.github/workflows/worker.yml`).
-- Once a day `.github/workflows/catalog.yml` rebuilds the catalog and the vectors, keeps them on the `data` branch and redeploys the site with them.
+## Where the data comes from
 
-Repo secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and `TMDB_TOKEN`. The API Worker needs the same TMDB token, set with `wrangler secret put TMDB_TOKEN`.
+- Film data and posters: [TMDB](https://www.themoviedb.org/). This product uses the TMDB API but is
+  not endorsed or certified by TMDB.
+- IMDb ratings: the [IMDb datasets](https://developer.imdb.com/non-commercial-datasets/).
+- Letterboxd averages: public film pages. Your diary: your public RSS feed.
 
-## Data sources
+## License
 
-- Film data and posters come from [TMDB](https://www.themoviedb.org/). This product uses the TMDB API but is not endorsed or certified by TMDB.
-- IMDb ratings come from the [IMDb datasets](https://developer.imdb.com/non-commercial-datasets/).
-- Letterboxd averages are read from public film pages, and your diary from your public Letterboxd RSS feed.
+MIT, see `LICENSE`.

@@ -10,7 +10,7 @@ import {
 } from './recommend';
 import type { ListedFilm } from './types';
 
-// Four films in four dimensions: 1 and 2 point the same way, 3 and 4 elsewhere.
+// four films in four dimensions: 1 and 2 point the same way, 3 and 4 elsewhere.
 const ids = [1, 2, 3, 4];
 const raw = new Int8Array([
 	100, 0, 0, 0,

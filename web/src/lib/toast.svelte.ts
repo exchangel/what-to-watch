@@ -6,7 +6,7 @@ export interface ToastMessage {
 
 let nextId = 1;
 
-// One toast at a time. A new one replaces the old, which can no longer be undone.
+// one toast at a time. a new one replaces the old, which can no longer be undone.
 export const toast = $state<{ current: ToastMessage | null }>({ current: null });
 
 export function showToast(message: string, undo: () => unknown) {

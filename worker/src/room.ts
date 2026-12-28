@@ -1,5 +1,5 @@
-// What a sync room keeps: one encrypted blob and a version that goes up with every write.
-// The worker never sees what is inside, the key stays on the devices.
+// what a sync room keeps: one encrypted blob and a version that goes up with every write.
+// the worker never sees what is inside, the key stays on the devices.
 
 export interface RoomState {
 	version: number;
@@ -8,10 +8,10 @@ export interface RoomState {
 
 export type PutResult = { ok: true; version: number } | { ok: false; current: RoomState | null };
 
-// Rooms are named after a hash of the sync code, never the code itself.
+// rooms are named after a hash of the sync code, never the code itself.
 export const ROOM_ID = /^[0-9a-f]{32}$/;
 
-// Durable Object values can be up to 2 MiB. A few thousand films take a small part of that.
+// durable object values can be up to 2 MiB. a few thousand films take a small part of that.
 export const MAX_DATA = 1_500_000;
 
 export function isValidPut(body: unknown): body is { base: number; data: string } {
@@ -27,7 +27,7 @@ export function isValidPut(body: unknown): body is { base: number; data: string 
 	);
 }
 
-/** Writes only if nobody else wrote since the writer last read. */
+/** writes only if nobody else wrote since the writer last read. */
 export function nextState(
 	current: RoomState | null,
 	base: number,

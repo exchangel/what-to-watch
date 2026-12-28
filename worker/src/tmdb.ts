@@ -85,7 +85,7 @@ export async function getFilm(token: string, id: number): Promise<Film | undefin
 	};
 }
 
-/** Undefined when TMDB has no such film, null when it has nothing safe to say about it. */
+/** undefined when TMDB has no such film, null when it has nothing safe to say about it. */
 export async function getSummary(token: string, id: number): Promise<string | null | undefined> {
 	try {
 		const movie = await tmdb<{ tagline: string | null; overview: string | null }>(

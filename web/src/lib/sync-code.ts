@@ -1,7 +1,7 @@
 import { gunzipSync, gzipSync, strFromU8, strToU8 } from 'fflate';
 
-// A sync code is 100 random bits, written in Crockford base32 so it can be typed:
-// no I, L, O or U, and those are read as the digits they look like.
+// a sync code is 100 random bits, written in crockford base32 so it can be typed:
+// no i, L, O or U, and those are read as the digits they look like.
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const LENGTH = 20;
 
@@ -10,7 +10,7 @@ export function newCode(): string {
 	return Array.from(bytes, (b) => ALPHABET[b & 31]).join('');
 }
 
-/** The code without dashes or spaces, or null if it can't be one. */
+/** the code without dashes or spaces, or null if it can't be one. */
 export function normalizeCode(input: string): string | null {
 	const code = input.toUpperCase().replace(/[\s-]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
 	return code.length === LENGTH && [...code].every((c) => ALPHABET.includes(c)) ? code : null;
@@ -29,7 +29,7 @@ export interface SyncKeys {
 	key: CryptoKey;
 }
 
-/** The server only ever sees the room name, which can't be turned back into the code. */
+/** the server only ever sees the room name, which can't be turned back into the code. */
 export async function keysFor(code: string): Promise<SyncKeys> {
 	const room = Array.from((await sha256(`room:${code}`)).slice(0, 16), (b) =>
 		b.toString(16).padStart(2, '0')

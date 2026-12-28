@@ -55,7 +55,7 @@ export function getRoom(room: string) {
 	return get<RoomState>(`/sync/${room}`);
 }
 
-/** The new version, or what is there now if another device wrote first. */
+/** the new version, or what is there now if another device wrote first. */
 export async function putRoom(
 	room: string,
 	base: number,

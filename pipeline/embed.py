@@ -18,7 +18,7 @@ DIMS = 128
 
 
 def film_text(film: dict) -> str:
-    # The title is left out on purpose: films that share a word in the title
+    # the title is left out on purpose: films that share a word in the title
     # aren't alike for that reason.
     parts = [
         ", ".join(film["genres"]),
@@ -35,7 +35,7 @@ def embed(texts: list[str]) -> np.ndarray:
 
     tokenizer = AutoTokenizer.from_pretrained(MODEL)
     model = AutoModel.from_pretrained(MODEL).eval()
-    # Texts of about the same length go in the same batch, so less time goes into padding.
+    # texts of about the same length go in the same batch, so less time goes into padding.
     order = sorted(range(len(texts)), key=lambda i: len(texts[i]))
     rows = []
     with torch.no_grad():
@@ -48,7 +48,7 @@ def embed(texts: list[str]) -> np.ndarray:
                 return_tensors="pt",
             )
             tokens = model(**batch).last_hidden_state
-            # Mean of the token vectors, ignoring padding. This is how the model was trained.
+            # mean of the token vectors, ignoring padding. this is how the model was trained.
             mask = batch["attention_mask"].unsqueeze(-1).float()
             rows.append(((tokens * mask).sum(1) / mask.sum(1)).numpy())
     vectors = np.empty((len(texts), rows[0].shape[1]), dtype=np.float32)
@@ -65,7 +65,7 @@ def reduce(vectors: np.ndarray, dims: int) -> np.ndarray:
 
 
 def to_bytes(vectors: np.ndarray) -> bytes:
-    # Each row is scaled on its own to use the whole -127..127 range. The site
+    # each row is scaled on its own to use the whole -127..127 range. the site
     # only compares directions, so the scale doesn't matter there.
     scale = 127 / np.abs(vectors).max(axis=1, keepdims=True)
     return np.round(vectors * scale).astype(np.int8).tobytes()

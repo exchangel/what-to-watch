@@ -5,7 +5,7 @@
 	"durable_objects": {
 		"bindings": [{ "name": "SYNC", "class_name": "SyncRoom" }]
 	},
-	// SQLite-backed Durable Objects are on the free plan.
+	// SQLite-backed durable objects are on the free plan.
 	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["SyncRoom"] }],
 	"vars": {
 		"ALLOWED_ORIGINS": "https://what-to-watch.leventb151.workers.dev,http://localhost:5173"

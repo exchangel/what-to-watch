@@ -3,7 +3,7 @@
 	import { library } from '#lib/library.svelte.js';
 	import { formatCode } from '#lib/sync-code.js';
 
-	// On a fresh device there is nothing to share yet, so it only offers to join.
+	// on a fresh device there is nothing to share yet, so it only offers to join.
 	let { joinOnly = false }: { joinOnly?: boolean } = $props();
 
 	let typed = $state('');
@@ -13,7 +13,7 @@
 
 	const link = $derived(library.syncCode ? `${location.origin}/#sync=${library.syncCode}` : '');
 
-	// The QR code as one path of dark squares, drawn on a light background so phones read it.
+	// the QR code as one path of dark squares, drawn on a light background so phones read it.
 	const qr = $derived.by(() => {
 		if (!link) return null;
 		const code = qrcode(0, 'M');
@@ -60,8 +60,8 @@
 <section class="devices" aria-labelledby="devices-title">
 	{#if library.syncCode}
 		<h2 id="devices-title">Linked devices</h2>
-		<p class="status" aria-live="polite">
-			{library.deviceSyncing ? 'Syncing...' : library.deviceStatus || 'Linked'}
+		<p class="muted" aria-live="polite">
+			{library.deviceSyncing ? 'Syncing…' : library.deviceStatus || 'Linked'}
 		</p>
 
 		{#if showCode && qr}
@@ -81,8 +81,8 @@
 						on the other device.
 					</p>
 					<p class="code">{formatCode(library.syncCode)}</p>
-					<button class="button" onclick={copy}>{copied ? 'Copied' : 'Copy link'}</button>
-					<p class="hint">
+					<button class="btn ghost small" onclick={copy}>{copied ? 'Copied' : 'Copy link'}</button>
+					<p class="muted">
 						If you added the site to your iPhone's home screen, type the code in there: it keeps its
 						films apart from Safari. Anyone with this code can see and change your films, so keep it
 						to yourself.
@@ -92,11 +92,11 @@
 		{/if}
 
 		<div class="actions">
-			<button class="button" onclick={() => (showCode = !showCode)}>
+			<button class="btn ghost small" onclick={() => (showCode = !showCode)}>
 				{showCode ? 'Hide code' : 'Link another device'}
 			</button>
 			<button
-				class="button"
+				class="btn ghost small"
 				disabled={library.deviceSyncing}
 				onclick={() => run(() => library.syncDevices())}
 			>
@@ -120,7 +120,7 @@
 		</p>
 		<div class="actions">
 			{#if !joinOnly}
-				<button class="button" disabled={busy} onclick={link_}>Link a device</button>
+				<button class="btn ghost small" disabled={busy} onclick={link_}>Link a device</button>
 			{/if}
 			<form onsubmit={join}>
 				<label>
@@ -133,10 +133,10 @@
 						placeholder="XXXX-XXXX-XXXX-XXXX-XXXX"
 					/>
 				</label>
-				<button class="button" type="submit" disabled={busy || !typed.trim()}>Join</button>
+				<button class="btn ghost small" type="submit" disabled={busy || !typed.trim()}>Join</button>
 			</form>
 		</div>
-		{#if library.deviceStatus}<p class="status" role="alert">{library.deviceStatus}</p>{/if}
+		{#if library.deviceStatus}<p class="muted" role="alert">{library.deviceStatus}</p>{/if}
 	{/if}
 </section>
 
@@ -144,91 +144,43 @@
 	.devices {
 		max-width: 620px;
 	}
-
 	h2 {
-		font-size: 30px;
-		margin: 0 0 6px;
+		margin-top: 0;
 	}
-
-	p {
-		margin: 0 0 10px;
-	}
-
-	.status,
-	.hint {
-		color: var(--dim);
-		font-size: 12px;
-	}
-
 	.share {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 16px;
 		margin: 12px 0 16px;
 		padding: 14px;
-		background: var(--panel);
-		border: 2px inset var(--plum-light);
+		border: var(--border);
+		border-radius: var(--radius);
+		background: var(--surface);
 	}
-
 	.share > div {
 		flex: 1 1 220px;
 	}
-
 	.qr {
 		flex: none;
 		width: 180px;
 		height: 180px;
 		shape-rendering: crispEdges;
 	}
-
 	.code {
-		font-family: var(--font-screen);
-		font-size: 26px;
-		letter-spacing: 0.05em;
-		color: var(--amber);
+		font: 600 24px/1.2 var(--head);
 		word-break: break-all;
 	}
-
-	.hint {
-		margin-top: 10px;
-	}
-
 	.actions,
 	form {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: center;
-		gap: 8px 10px;
+		align-items: end;
+		gap: 8px 14px;
 	}
-
-	label {
-		color: var(--dim);
-		font-size: 12px;
-	}
-
 	input {
-		font: 14px var(--font-body);
-		color: var(--text);
-		background: var(--night);
-		border: 2px inset var(--plum-light);
-		padding: 3px 6px;
-		margin-left: 6px;
-		width: 17em;
-		max-width: 60vw;
+		display: block;
+		width: 19em;
+		max-width: 100%;
 		text-transform: uppercase;
-	}
-
-	.link {
-		font: 12px var(--font-body);
-		color: var(--dim);
-		background: none;
-		border: none;
-		padding: 0;
-		text-decoration: underline;
-		cursor: pointer;
-	}
-
-	.link:hover {
-		color: var(--phosphor);
 	}
 </style>

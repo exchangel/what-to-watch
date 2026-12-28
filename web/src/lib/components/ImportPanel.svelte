@@ -65,7 +65,7 @@
 		</div>
 	{:else}
 		<p class="status">Drop your export here</p>
-		<button class="button" onclick={() => input.click()}>Choose the ZIP file</button>
+		<button class="btn ghost small" onclick={() => input.click()}>Choose the ZIP file</button>
 	{/if}
 
 	<input
@@ -84,42 +84,32 @@
 
 <style>
 	.drop {
-		border: 2px dashed var(--plum-light);
-		background: var(--panel);
-		padding: 36px 20px;
+		padding: 32px 20px;
+		border: 1.5px dashed var(--ink);
+		border-radius: var(--radius);
+		background: var(--surface);
 		text-align: center;
 	}
-
 	.drop.dragging {
 		border-style: solid;
-		border-color: var(--amber);
+		background: var(--pastel);
 	}
-
 	.status {
-		margin: 0 0 14px;
-		font-family: var(--font-screen);
-		font-size: 28px;
-		color: var(--phosphor);
-		text-shadow: var(--glow);
+		margin-inline: auto;
+		font: 600 20px/1.2 var(--head);
 	}
-
 	.bar {
-		height: 14px;
 		max-width: 420px;
+		height: 14px;
 		margin: 0 auto;
-		border: 2px inset var(--plum-light);
-		background: var(--night);
+		border: var(--border);
 	}
-
-	/* Chunky segments, like an old installer. */
 	.bar div {
 		height: 100%;
-		background: repeating-linear-gradient(to right, var(--phosphor) 0 10px, transparent 10px 12px);
-		transition: width 0.2s linear;
+		background: var(--accent);
 	}
-
 	.error {
-		color: var(--amber);
-		max-width: 60ch;
+		margin-top: 12px;
+		color: var(--warn);
 	}
 </style>

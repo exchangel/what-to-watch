@@ -1,106 +1,79 @@
-:root {
-	--night: #160c16;
-	--panel: #25121f;
-	--plum: #6e2a5e;
-	--plum-light: #9a4686;
-	--phosphor: #e7b8da;
-	--text: #ede4ea;
-	--dim: #a68d9f;
-	--amber: #f2b84b;
+/* what this site adds to theme.css */
 
-	--font-screen: 'VT323', 'Courier New', monospace;
-	--font-body: Verdana, Tahoma, sans-serif;
-
-	--glow: 0 0 6px rgb(231 184 218 / 0.55);
-
-	color-scheme: dark;
+.poster {
+	display: grid;
+	place-items: center;
+	aspect-ratio: 2 / 3;
+	padding: 0;
+	border: var(--border);
+	background: var(--pastel);
+	color: var(--ink);
+	font: 600 18px/1.15 var(--head);
+	overflow: hidden;
 }
-
-* {
-	box-sizing: border-box;
-}
-
-html {
-	background: var(--night);
-}
-
-body {
-	margin: 0;
-	min-height: 100vh;
-	color: var(--text);
-	font: 14px/1.6 var(--font-body);
-}
-
-/* Faint CRT scanlines over everything. Static, so it costs nothing and never distracts. */
-body::after {
-	content: '';
-	position: fixed;
-	inset: 0;
-	pointer-events: none;
-	background: repeating-linear-gradient(to bottom, transparent 0 2px, rgb(0 0 0 / 0.18) 2px 3px);
-	z-index: 100;
-}
-
-h1,
-h2,
-h3 {
-	font-family: var(--font-screen);
-	font-weight: 400;
-	color: var(--phosphor);
-	text-shadow: var(--glow);
-	line-height: 1.1;
-	margin: 0;
-}
-
-a {
-	color: var(--phosphor);
-}
-
-:focus-visible {
-	outline: 2px solid var(--amber);
-	outline-offset: 2px;
-}
-
-/* Old-school bevelled buttons. */
-.button {
-	font: 13px var(--font-body);
-	color: var(--text);
-	background: var(--panel);
-	border: 2px outset var(--plum-light);
-	padding: 0.35em 0.9em;
+button.poster {
+	width: 100%;
 	cursor: pointer;
 }
-
-.button:active {
-	border-style: inset;
+.poster img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+.meta {
+	margin: 0 0 4px;
+	font-size: 12px;
 }
 
-.button.primary {
-	color: var(--night);
-	background: var(--amber);
-	border-color: #f7d48c;
-	font-weight: bold;
+/* a film opened on top of the page, from below on a phone */
+.backdrop {
+	position: fixed;
+	inset: 0;
+	z-index: 50;
+	display: grid;
+	place-items: end stretch;
+	background: rgb(20 28 23 / 0.6);
+	overflow-y: auto;
 }
-
-.button:disabled {
-	opacity: 0.5;
-	cursor: default;
+.sheet {
+	display: flex;
+	gap: 16px;
+	max-height: 90dvh;
+	padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+	border-top: var(--border);
+	background: var(--surface);
+	overflow-y: auto;
 }
-
-.visually-hidden {
-	position: absolute;
-	width: 1px;
-	height: 1px;
-	overflow: hidden;
-	clip: rect(0 0 0 0);
-	white-space: nowrap;
+.sheet .poster {
+	flex: none;
+	align-self: start;
+	width: 104px;
 }
-
-@media (prefers-reduced-motion: reduce) {
-	*,
-	*::before,
-	*::after {
-		animation: none !important;
-		transition: none !important;
+.sheet .info {
+	flex: 1;
+	min-width: 0;
+}
+.sheet h2 {
+	margin: 0 0 8px;
+	font-size: 28px;
+}
+@media (min-width: 620px) {
+	.backdrop {
+		place-items: center;
+		padding: 24px;
+	}
+	.sheet {
+		gap: 24px;
+		width: min(720px, 100%);
+		padding: 20px;
+		border: var(--border);
+		border-radius: var(--radius);
+	}
+	.sheet .poster {
+		width: 220px;
+	}
+	.sheet h2 {
+		font-size: 38px;
 	}
 }

@@ -7,7 +7,7 @@ export function parseTmdbId(html: string): number | undefined {
 	return Number(id);
 }
 
-// Film pages on Letterboxd carry the TMDB id, so a boxd.it link can be turned into an exact match.
+// film pages on letterboxd carry the TMDB id, so a boxd.it link can be turned into an exact match.
 export async function tmdbIdFromLetterboxd(uri: string): Promise<number | undefined> {
 	let url: URL;
 	try {

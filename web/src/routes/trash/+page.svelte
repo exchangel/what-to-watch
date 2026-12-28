@@ -27,16 +27,13 @@
 	<title>Trash - What to Watch</title>
 </svelte:head>
 
-<div class="top">
+<div class="top-row">
 	<h1>Trash</h1>
 	{#if thrown.length > 1}
-		<button class="button" onclick={() => restore(thrown)}>Restore all</button>
+		<button class="btn ghost small" onclick={() => restore(thrown)}>Restore all</button>
 	{/if}
 </div>
-<p class="intro">
-	Films you said never to show. They stay here until you restore them, and they nudge your picks
-	away from similar films.
-</p>
+<p class="muted">Films you never want to see. Films like these come up less often too.</p>
 
 {#if thrown.length}
 	<ul class="list">
@@ -44,80 +41,56 @@
 			<li>
 				<img src={posterUrl(film.poster, 185)} alt="" width="46" height="69" />
 				<span class="name">{film.title}{film.year ? ` (${film.year})` : ''}</span>
-				<button class="button" onclick={() => restore([film])}>Restore</button>
+				<button class="btn ghost small" onclick={() => restore([film])}>Restore</button>
 			</li>
 		{/each}
 	</ul>
 {:else if library.myFilms !== null}
-	<p class="empty">Nothing here.</p>
+	<p class="muted">Nothing here.</p>
 {/if}
 
 {#if skipped.length}
 	<h2>Skipped this visit</h2>
-	<p class="intro">These come back on their own next time you open the site.</p>
+	<p class="muted">These come back the next time you open the site.</p>
 	<ul class="list">
 		{#each skipped as film (film.tmdbId)}
 			<li>
 				<img src={posterUrl(film.poster, 185)} alt="" width="46" height="69" />
 				<span class="name">{film.title}{film.year ? ` (${film.year})` : ''}</span>
-				<button class="button" onclick={() => unskip(film)}>Bring back</button>
+				<button class="btn ghost small" onclick={() => unskip(film)}>Bring back</button>
 			</li>
 		{/each}
 	</ul>
 {/if}
 
 <style>
-	.top {
+	.top-row {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
 		gap: 12px;
 	}
-
-	h1 {
-		font-size: 40px;
-	}
-
-	h2 {
-		font-size: 30px;
-		margin-top: 36px;
-	}
-
-	.intro,
-	.empty {
-		color: var(--dim);
-		max-width: 60ch;
-	}
-
 	.list {
-		list-style: none;
-		margin: 16px 0 0;
-		padding: 0;
 		max-width: 640px;
 	}
-
 	li {
 		display: flex;
 		align-items: center;
 		gap: 14px;
 		padding: 8px 0;
-		border-bottom: 1px dotted var(--plum);
+		border-top: 1px solid var(--line);
 	}
-
 	img {
 		flex: none;
 		width: 46px;
-		min-height: 69px;
-		background: var(--panel);
-		height: auto;
-		border: 1px solid var(--plum);
+		height: 69px;
+		object-fit: cover;
+		background: var(--pastel);
 	}
-
 	.name {
 		flex: 1;
-		font-family: var(--font-screen);
-		font-size: 22px;
-		line-height: 1.1;
+		min-width: 0;
+		font: 600 18px/1.2 var(--head);
 	}
 </style>

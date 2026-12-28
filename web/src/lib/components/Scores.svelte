@@ -19,10 +19,8 @@
 	.scores {
 		display: inline-flex;
 		flex-wrap: wrap;
-		gap: 2px 10px;
-		font-family: var(--font-screen);
-		font-size: 17px;
-		line-height: 1.2;
-		color: var(--phosphor);
+		gap: 0 12px;
+		font-size: 12px;
+		font-weight: 500;
 	}
 </style>

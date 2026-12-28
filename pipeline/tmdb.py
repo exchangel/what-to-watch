@@ -71,7 +71,7 @@ class Tmdb:
             "directors": [c["name"] for c in crew if c["job"] == "Director"],
             "cast": [c["name"] for c in movie["credits"]["cast"][:5]],
             "poster": movie.get("poster_path"),
-            # Only used to build embeddings, not shipped to the site.
+            # only used to build embeddings, not shipped to the site.
             "overview": movie.get("overview") or "",
             "keywords": [k["name"] for k in movie["keywords"]["keywords"]],
             "tmdbVotes": movie["vote_count"],

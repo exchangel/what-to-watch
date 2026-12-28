@@ -6,7 +6,7 @@ import { keysFor, open, seal } from './sync-code';
 import { listTrash, putBackInTrash, restoreFromTrash } from './trash';
 import type { CatalogFilm, Film, UserFilm } from './types';
 
-// What every linked device keeps the same. Filters and the import's unmatched list stay
+// what every linked device keeps the same. filters and the import's unmatched list stay
 // with each device.
 export interface Snapshot {
 	[section: string]: Record<string, unknown>;
@@ -20,7 +20,7 @@ interface Payload {
 	snapshot: Snapshot;
 }
 
-// What this device and the room last agreed on, so a missing film means it was removed.
+// what this device and the room last agreed on, so a missing film means it was removed.
 interface Base {
 	room: string;
 	version: number;
@@ -50,11 +50,11 @@ export async function readSnapshot(): Promise<Snapshot> {
 async function filmFor(tmdbId: number, catalog: Map<number, CatalogFilm>): Promise<Film | null> {
 	const fromCatalog = catalog.get(tmdbId);
 	if (fromCatalog) return withoutRatings(fromCatalog);
-	// Tried again on the next sync.
+	// tried again on the next sync.
 	return getMovie(tmdbId).catch(() => null);
 }
 
-/** Makes this device look like `to`. True if anything changed. */
+/** makes this device look like `to`. true if anything changed. */
 async function apply(from: Snapshot, to: Snapshot, catalog: CatalogFilm[]): Promise<boolean> {
 	const d = await db();
 	const byId = new Map(catalog.map((f) => [f.tmdbId, f]));
@@ -62,12 +62,12 @@ async function apply(from: Snapshot, to: Snapshot, catalog: CatalogFilm[]): Prom
 
 	const known = new Set(await d.getAllKeys('films'));
 	const added = Object.values(to.films).filter((f) => !same(f, from.films[f.tmdbId]));
-	// Also films whose details couldn't be fetched last time.
+	// also films whose details couldn't be fetched last time.
 	const missing = Object.values(to.films)
 		.map((f) => f.tmdbId)
 		.filter((id) => !known.has(id));
 
-	// Films that aren't in the catalog are looked up a few at a time.
+	// films that aren't in the catalog are looked up a few at a time.
 	for (let i = 0; i < missing.length; i += 6) {
 		const films = await Promise.all(missing.slice(i, i + 6).map((id) => filmFor(id, byId)));
 		for (const film of films) {
@@ -77,7 +77,7 @@ async function apply(from: Snapshot, to: Snapshot, catalog: CatalogFilm[]): Prom
 		}
 	}
 
-	// Saved even without details, so the next sync doesn't take it for a removal.
+	// saved even without details, so the next sync doesn't take it for a removal.
 	for (const userFilm of added) {
 		await d.put('userFilms', userFilm);
 		changed = true;
@@ -107,12 +107,12 @@ async function apply(from: Snapshot, to: Snapshot, catalog: CatalogFilm[]): Prom
 }
 
 export interface DeviceSyncResult {
-	/** True when another device had something new for this one. */
+	/** true when another device had something new for this one. */
 	changed: boolean;
 }
 
 /**
- * Brings this device and the room up to date with each other. With `join`, the room has to
+ * brings this device and the room up to date with each other. with `join`, the room has to
  * exist already, so a mistyped code doesn't quietly start a new one.
  */
 export async function syncDevices(
@@ -129,7 +129,7 @@ export async function syncDevices(
 		const remote = state ? (await open<Payload>(key, state.data)).snapshot : null;
 
 		const saved = await getSetting<Base>('syncBase');
-		// An empty room never means everything was removed, only that nothing was sent yet.
+		// an empty room never means everything was removed, only that nothing was sent yet.
 		const base = remote && saved?.room === room ? saved.snapshot : empty();
 		const local = await readSnapshot();
 		const merged = merge3(base, local, remote ?? empty());
@@ -139,7 +139,7 @@ export async function syncDevices(
 		let version = state?.version ?? 0;
 		if (!remote || !same(merged, remote)) {
 			const result = await putRoom(room, version, await seal(key, { v: 1, snapshot: merged }));
-			// Another device wrote in between. Merge again with what it sent.
+			// another device wrote in between. merge again with what it sent.
 			if ('conflict' in result) continue;
 			version = result.version;
 		}

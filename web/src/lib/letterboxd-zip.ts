@@ -23,7 +23,7 @@ export class NotAnExportError extends Error {
 }
 
 function readCsv(files: Record<string, Uint8Array>, path: string): Row[] {
-	// Letterboxd puts deleted entries in a "deleted/" folder with the same file names.
+	// letterboxd puts deleted entries in a "deleted/" folder with the same file names.
 	const key = Object.keys(files).find(
 		(f) => (f === path || f.endsWith('/' + path)) && !f.includes('deleted/')
 	);
@@ -43,7 +43,7 @@ export function parseExport(zip: Uint8Array): ExportEntry[] {
 	const watchlist = readCsv(files, 'watchlist.csv');
 	if (!watched.length && !watchlist.length) throw new NotAnExportError();
 
-	// Diary rows link to the diary entry, not the film, so everything is keyed by name and year.
+	// diary rows link to the diary entry, not the film, so everything is keyed by name and year.
 	const entries = new Map<string, ExportEntry>();
 	const entryFor = (row: Row) => {
 		const year = Number(row.Year) || null;

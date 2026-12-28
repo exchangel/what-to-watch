@@ -24,7 +24,7 @@ async function forEachLimited<T>(items: T[], limit: number, fn: (item: T) => Pro
 }
 
 function toUserFilm(tmdbId: number, entry: ExportEntry, existing?: UserFilm): UserFilm {
-	// Keep anything RSS already knows that is newer than the export.
+	// keep anything RSS already knows that is newer than the export.
 	const watchedDate =
 		existing?.watchedDate && (!entry.watchedDate || existing.watchedDate > entry.watchedDate)
 			? existing.watchedDate
@@ -59,7 +59,7 @@ export async function importExport(
 		const knownId = await d.get('matches', key);
 		let film: Film | null | undefined = knownId ? await d.get('films', knownId) : undefined;
 
-		// A previous null means we already tried. Try again anyway, TMDB gets new entries all the time.
+		// a previous null means we already tried. try again anyway, TMDB gets new entries all the time.
 		if (!film) {
 			film = await matchFilm(entry.name, entry.year, entry.uri);
 			await d.put('matches', film?.tmdbId ?? null, key);

@@ -1,4 +1,4 @@
-// Lets the site open on a phone with no signal: the app itself is kept from the last visit,
+// lets the site open on a phone with no signal: the app itself is kept from the last visit,
 // and the catalog and vectors from the last time they loaded.
 import { version } from '$app/env';
 import { assets, immutable, prerendered } from '$app/manifest';
@@ -41,7 +41,7 @@ async function fromNetwork(request: Request): Promise<Response> {
 	} catch (err) {
 		const cached =
 			(await cache.match(request)) ??
-			// Any page will do offline, the app works out the rest.
+			// any page will do offline, the app works out the rest.
 			(request.mode === 'navigate' ? await caches.match('/') : null);
 		if (cached) return cached;
 		throw err;

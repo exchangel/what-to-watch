@@ -5,7 +5,7 @@ import { showToast } from './toast.svelte';
 
 const CARDS = 3;
 
-// The three cards and what happened to them this visit. Skips are forgotten on reload,
+// the three cards and what happened to them this visit. skips are forgotten on reload,
 // the trash is not.
 class Tonight {
 	cards = $state.raw<Pick[]>([]);
@@ -14,7 +14,7 @@ class Tonight {
 
 	taste = $derived(library.vectors ? buildTaste(library.films, library.vectors) : null);
 
-	// The slow part: how close every catalog film is to the seeds, or to my taste.
+	// the slow part: how close every catalog film is to the seeds, or to my taste.
 	#near = $derived.by(() => {
 		const v = library.vectors;
 		if (!v || !this.taste) return null;
@@ -39,11 +39,11 @@ class Tonight {
 		return rank(candidates, v, this.#near, this.#unlike);
 	});
 
-	// Films already on a card this visit, so Shuffle always brings new ones.
+	// films already on a card this visit, so shuffle always brings new ones.
 	#seen = new Set<number>();
 	#dealtFor = '';
 
-	/** Deals three new cards when the filters or seeds change. */
+	/** deals three new cards when the filters or seeds change. */
 	update() {
 		const key = JSON.stringify([library.filters, library.seeds]);
 		if (!this.ranked || (key === this.#dealtFor && this.cards.length)) return;

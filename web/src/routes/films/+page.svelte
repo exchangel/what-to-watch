@@ -27,20 +27,18 @@
 </svelte:head>
 
 {#if library.myFilms === null}
-	<p class="loading">Loading...</p>
+	<p class="muted">Loading…</p>
 {:else if library.myFilms.length === 0}
 	<Intro />
 {:else}
-	<div class="top">
+	<div class="top-row">
 		<h1>
 			{filters.list === 'discover' ? 'Not seen yet' : 'My films'}
 			<span class="counter" aria-label="{visible.length} films shown">
-				{String(visible.length).padStart(5, '0')}
+				{visible.length}
 			</span>
 		</h1>
-		<button class="button primary" disabled={!visible.length} onclick={pickRandom}>
-			Pick one for me
-		</button>
+		<button class="btn" disabled={!visible.length} onclick={pickRandom}> Pick one for me </button>
 	</div>
 
 	<FilterBar
@@ -53,9 +51,9 @@
 	{#if visible.length}
 		<FilmGrid films={visible} />
 	{:else if filters.list === 'discover' && !library.catalogLoaded}
-		<p class="empty">Loading the catalog...</p>
+		<p class="muted">Loading the catalog…</p>
 	{:else}
-		<p class="empty">No films match these filters. Loosen one of them or reset the filters.</p>
+		<p class="muted">No film matches these filters.</p>
 	{/if}
 
 	<div class="bottom">
@@ -64,7 +62,7 @@
 				username={library.username}
 				onSave={(name: string) => library.saveUsername(name)}
 			/>
-			{#if library.syncStatus}<p class="status">{library.syncStatus}</p>{/if}
+			{#if library.syncStatus}<p class="muted">{library.syncStatus}</p>{/if}
 			{#if library.unmatched.length}
 				<details>
 					<summary>
@@ -79,7 +77,7 @@
 				</details>
 			{/if}
 		</div>
-		<a class="button" href={resolve('/import')}>Import a newer export</a>
+		<a class="btn ghost small" href={resolve('/import')}>Import a newer export</a>
 	</div>
 
 	<div class="devices">
@@ -92,19 +90,8 @@
 {/if}
 
 <style>
-	.loading {
-		font-family: var(--font-screen);
-		font-size: 26px;
-		color: var(--dim);
-	}
-
-	.status {
-		color: var(--dim);
-		font-size: 12px;
-		margin: 8px 0 0;
-	}
-
-	.top {
+	.top-row,
+	.bottom {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
@@ -112,61 +99,21 @@
 		gap: 12px;
 		margin-bottom: 16px;
 	}
-
-	.top h1 {
-		font-size: 40px;
-	}
-
-	/* Like an old hit counter, but it counts your films. */
 	.counter {
-		display: inline-block;
-		margin-left: 8px;
-		padding: 0 6px;
-		font-size: 30px;
-		letter-spacing: 0.08em;
-		color: var(--amber);
-		background: #000;
-		border: 2px inset var(--plum-light);
-		text-shadow: 0 0 6px rgb(242 184 75 / 0.6);
+		padding: 0 8px;
+		border: var(--border);
+		border-radius: var(--radius);
+		background: var(--pastel);
+		font-size: 0.7em;
 		vertical-align: middle;
 	}
-
-	.empty {
-		color: var(--dim);
-	}
-
 	.bottom {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-start;
-		justify-content: space-between;
-		gap: 16px;
+		align-items: start;
 		margin-top: 40px;
 	}
-
 	.devices {
-		margin-top: 40px;
-		padding-top: 24px;
-		border-top: 2px dotted var(--plum);
-	}
-
-	.account {
-		display: grid;
-		gap: 10px;
-	}
-
-	details {
-		color: var(--dim);
-		font-size: 12px;
-		max-width: 60ch;
-	}
-
-	summary {
-		cursor: pointer;
-		color: var(--text);
-	}
-
-	a.button {
-		text-decoration: none;
+		margin-top: 32px;
+		padding-top: 20px;
+		border-top: var(--border);
 	}
 </style>

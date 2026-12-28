@@ -22,29 +22,19 @@
 			placeholder="yourname"
 		/>
 	</label>
-	<button class="button" type="submit">{username ? 'Update' : 'Save'}</button>
+	<button class="btn ghost small" type="submit">{username ? 'Update' : 'Save'}</button>
 </form>
 
 <style>
 	form {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: center;
+		align-items: end;
 		gap: 8px;
 	}
-
-	label {
-		color: var(--dim);
-		font-size: 12px;
-	}
-
 	input {
-		font: 14px var(--font-body);
-		color: var(--text);
-		background: var(--night);
-		border: 2px inset var(--plum-light);
-		padding: 3px 6px;
-		margin-left: 6px;
-		width: 12em;
+		display: block;
+		width: 14em;
+		max-width: 100%;
 	}
 </style>

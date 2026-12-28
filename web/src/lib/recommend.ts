@@ -1,10 +1,10 @@
 import type { ListedFilm } from './types';
 
-// Film vectors come from the catalog build: films with similar genres, keywords,
+// film vectors come from the catalog build: films with similar genres, keywords,
 // plot and director point in similar directions.
 export interface Vectors {
 	dims: number;
-	// Row i belongs to catalog film i. Each row has length 1, so a dot product is the cosine.
+	// row i belongs to catalog film i. each row has length 1, so a dot product is the cosine.
 	rows: Float32Array;
 	rowOf: Map<number, number>;
 }
@@ -42,11 +42,11 @@ export interface Taste {
 	disliked: Anchor[];
 }
 
-// More anchors barely change the picks but cost time on every film.
+// more anchors barely change the picks but cost time on every film.
 const MAX_ANCHORS = 120;
 const DAY = 24 * 60 * 60 * 1000;
 
-// Something watched in the last year counts up to 50% more.
+// something watched in the last year counts up to 50% more.
 function recency(watchedDate: string | null, today: Date): number {
 	if (!watchedDate) return 1;
 	const age = (today.getTime() - new Date(watchedDate).getTime()) / DAY;
@@ -58,7 +58,7 @@ function strongest(anchors: Anchor[]): Anchor[] {
 }
 
 /**
- * What the user's history says about their taste. Ratings are compared with the
+ * what the user's history says about their taste. ratings are compared with the
  * user's own average, so a 3 means something different for a harsh rater.
  */
 export function buildTaste(films: ListedFilm[], v: Vectors, today = new Date()): Taste {
@@ -72,7 +72,7 @@ export function buildTaste(films: ListedFilm[], v: Vectors, today = new Date()):
 	const disliked: Anchor[] = [];
 	for (const film of watched) {
 		const row = v.rowOf.get(film.tmdbId)!;
-		// An unrated film still says something: they chose to watch it.
+		// an unrated film still says something: they chose to watch it.
 		let weight = film.rating === null ? 0.3 : (film.rating - mean) / spread;
 		if (film.liked) weight = Math.max(weight, 0) + 0.5;
 
@@ -85,7 +85,7 @@ export function buildTaste(films: ListedFilm[], v: Vectors, today = new Date()):
 	return { liked: strongest(liked), disliked: strongest(disliked) };
 }
 
-/** Anchors for films picked by hand: the seeds, or the films in the trash. */
+/** anchors for films picked by hand: the seeds, or the films in the trash. */
 export function anchorsFor(v: Vectors, tmdbIds: number[], weight: number): Anchor[] {
 	return tmdbIds.flatMap((tmdbId) => {
 		const row = v.rowOf.get(tmdbId);
@@ -94,14 +94,14 @@ export function anchorsFor(v: Vectors, tmdbIds: number[], weight: number): Ancho
 }
 
 export interface Closeness {
-	// How close each catalog film is to the anchors, by row.
+	// how close each catalog film is to the anchors, by row.
 	score: Float32Array;
-	// The two anchors each film is closest to, by row: [first, second], -1 when there is none.
+	// the two anchors each film is closest to, by row: [first, second], -1 when there is none.
 	nearest: Int32Array;
 }
 
 /**
- * For every catalog film, the average closeness to its `top` nearest anchors,
+ * for every catalog film, the average closeness to its `top` nearest anchors,
  * with heavier anchors counting more.
  */
 export function closeness(v: Vectors, anchors: Anchor[], top: number): Closeness {
@@ -113,11 +113,11 @@ export function closeness(v: Vectors, anchors: Anchor[], top: number): Closeness
 	const { dims, rows } = v;
 	const heaviest = Math.max(...anchors.map((a) => a.weight));
 	const k = Math.min(top, anchors.length);
-	// The k best values for each row, best first, and which anchor gave them.
+	// the k best values for each row, best first, and which anchor gave them.
 	const best = new Float32Array(count * k).fill(-Infinity);
 	const bestAnchor = new Int32Array(count * k);
 
-	// This runs over every film for every anchor, so it is written for speed.
+	// this runs over every film for every anchor, so it is written for speed.
 	anchors.forEach((anchor, i) => {
 		const factor = 0.5 + (0.5 * anchor.weight) / heaviest;
 		const a = rows.subarray(anchor.row * dims, (anchor.row + 1) * dims);
@@ -150,7 +150,7 @@ export function closeness(v: Vectors, anchors: Anchor[], top: number): Closeness
 	return { score, nearest };
 }
 
-// Pulls a score towards the middle when only a few people have rated the film.
+// pulls a score towards the middle when only a few people have rated the film.
 function steady(value: number, votes: number | null, typicalVotes: number): number {
 	const n = votes ?? 0;
 	return (n * value + typicalVotes * 0.62) / (n + typicalVotes);
@@ -178,7 +178,7 @@ export interface Pick {
 
 const WEIGHTS = { closeness: 1, quality: 0.4, dislike: 0.5, watchlist: 0.5 };
 
-/** Candidates from best to worst. Films without a vector are left out. */
+/** candidates from best to worst. films without a vector are left out. */
 export function rank(
 	candidates: ListedFilm[],
 	v: Vectors,
@@ -204,7 +204,7 @@ export function rank(
 			const score =
 				WEIGHTS.closeness * close[i] +
 				WEIGHTS.quality * good[i] -
-				// Only films that are clearly close to something disliked lose points.
+				// only films that are clearly close to something disliked lose points.
 				WEIGHTS.dislike * Math.max(0, unlike[i]) +
 				(film.inWatchlist ? WEIGHTS.watchlist : 0);
 			const because = [near.nearest[row * 2], near.nearest[row * 2 + 1]].filter((id) => id >= 0);
@@ -213,12 +213,12 @@ export function rank(
 		.sort((a, b) => b.score - a.score);
 }
 
-// How much a card loses for each bit of likeness to the cards already chosen.
+// how much a card loses for each bit of likeness to the cards already chosen.
 const SAMENESS_PENALTY = 2;
 const LOOK_AT = 300;
 
 /**
- * Picks `count` films from the top of the ranking that aren't too alike, neither
+ * picks `count` films from the top of the ranking that aren't too alike, neither
  * to each other nor to the cards in `keep`, and never two by the same director.
  */
 export function pickDiverse(
@@ -248,7 +248,7 @@ export function pickDiverse(
 				bestIndex = i;
 			}
 		});
-		// Every film left shares a director with a card: let one through rather than show nothing.
+		// every film left shares a director with a card: let one through rather than show nothing.
 		if (bestIndex === -1) bestIndex = 0;
 		chosen.push(pool.splice(bestIndex, 1)[0]);
 	}

@@ -36,5 +36,5 @@ export type CatalogFilm = Film & Ratings;
 
 export type MyFilm = Film & UserFilm;
 
-// What the lists show: a catalog film, plus what the user did with it if anything.
+// what the lists show: a catalog film, plus what the user did with it if anything.
 export type ListedFilm = CatalogFilm & Omit<UserFilm, 'source'> & { mine: boolean };
