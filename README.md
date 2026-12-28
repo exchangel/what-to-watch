@@ -5,16 +5,18 @@
 Too many films on the list, no idea what to watch tonight. This looks at your Letterboxd history
 and picks three films that fit you.
 
-Your data stays in your browser. There are no accounts.
+| | |
+| --- | --- |
+| **What it is for** | Stop scrolling and get three films for tonight |
+| **Made with** | SvelteKit, TypeScript, Cloudflare Workers, Python (PyTorch, NumPy) |
+| **How it works** | Once a day Python turns about 20,000 films into vectors from genres, keywords, plot and director. The browser compares them (cosine similarity) with the films you rated above your own average, takes points off for films close to ones you disliked, and corrects ratings that only a few people gave. The last step keeps the three picks different from each other and never takes two by the same director |
+| **Hardest part** | Comparing 20,000 films on a phone. PCA cuts each vector from 384 to 128 numbers and each number is stored in one byte, so the whole file is 2.5 MB |
+| **Tests** | Vitest for the ranking, the filters, the Letterboxd import and merging two devices, pytest for the catalog and the vectors. The site and the worker are only deployed when type check and tests pass |
+| **Status** | In use, works offline. No accounts, the history stays in the browser |
 
-## How it picks
+## More
 
-Every film is described by its genres, keywords, plot and director. The site looks for films close
-to the ones you rated well, stays away from the ones you rated low or threw in the trash, and adds
-a little for good ratings and for films on your watchlist. The three picks are kept different from
-each other.
-
-You can also name up to five films under "More like" and get picks close to those.
+You can name up to five films under "More like" and get picks close to those.
 
 It can be added to a phone's home screen and works offline. To use the same films on two devices,
 link them with a QR code. What they share is encrypted in the browser first.
