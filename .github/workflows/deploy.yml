@@ -20,9 +20,9 @@ jobs:
       run:
         working-directory: web
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -34,18 +34,29 @@ jobs:
       - run: npm test
       - run: npm run build
 
-      - name: Add the latest catalog
+      - name: Get the latest catalog
+        uses: actions/cache/restore@v6
+        with:
+          path: data
+          key: films-${{ github.run_id }}
+          restore-keys: films-
+
+      # the cache is dropped after a week without a run. the site still has its last copy then.
+      - name: Add the catalog
         run: |
-          if git fetch --depth 1 origin data; then
-            git show origin/data:catalog.json > build/catalog.json
-            # older data has no vectors yet. the site then shows lists but no picks.
-            git show origin/data:vectors.bin > build/vectors.bin || rm -f build/vectors.bin
-          else
-            echo "No catalog yet, the site will work without ratings"
-          fi
+          for file in catalog.json vectors.bin; do
+            if [ -f "../data/$file" ]; then
+              cp "../data/$file" build/
+            else
+              curl -fsS --retry 3 --compressed -o "build/$file" "$SITE/$file"
+            fi
+          done
+          ls -l build/catalog.json build/vectors.bin
+        env:
+          SITE: https://what-to-watch.leventb151.workers.dev
 
       - name: Deploy to Cloudflare
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
